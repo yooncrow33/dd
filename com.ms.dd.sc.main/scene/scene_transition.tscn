@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cmxvo7hy72v1k"]
+
+[ext_resource type="Script" uid="uid://doq8cryllfkjq" path="res://com.ms.dd.sc.main/script/static/SceneTransition.gd" id="1_d6rw4"]
+
+[node name="SceneTransition" type="CanvasLayer" unique_id=1093702884]
+script = ExtResource("1_d6rw4")

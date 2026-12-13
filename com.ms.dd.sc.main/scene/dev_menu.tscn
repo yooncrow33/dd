@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://c1ow7qm2ea3jj"]
+
+[ext_resource type="Script" uid="uid://bnt5b87q2s4w2" path="res://com.ms.dd.sc.main/script/dev_menu.gd" id="1_kxuqv"]
+
+[node name="DevMenu" type="Control" unique_id=806758208]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_kxuqv")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=524624155]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1557204354]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=590889900]
+layout_mode = 2
+alignment = 1
+
+[node name="Label" type="Label" parent="CenterContainer/VBoxContainer" unique_id=530768056]
+custom_minimum_size = Vector2(640, 160)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.012617188, 0.012617188, 0.012617188, 1)
+theme_override_font_sizes/font_size = 64
+text = "DeveloperMode."
+horizontal_alignment = 1
+
+[node name="BtnContent" type="Button" parent="CenterContainer/VBoxContainer" unique_id=18441078]
+custom_minimum_size = Vector2(320, 80)
+custom_maximum_size = Vector2(440, 100)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "ContentMode."
+
+[node name="BtnStats" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1918514179]
+custom_minimum_size = Vector2(320, 80)
+custom_maximum_size = Vector2(440, 100)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "StatsIsNotAleadyYet."
+
+[node name="BtnQuit" type="Button" parent="CenterContainer/VBoxContainer" unique_id=183660438]
+custom_minimum_size = Vector2(320, 80)
+custom_maximum_size = Vector2(440, 100)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Exit
+"

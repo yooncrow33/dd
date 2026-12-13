@@ -1,0 +1,142 @@
+[gd_scene format=3 uid="uid://cj5eapackn6u4"]
+
+[ext_resource type="Script" uid="uid://cfo853g842t6e" path="res://com.ms.dd.sc.main/scene/timer_game.gd" id="1_sw1q6"]
+[ext_resource type="Script" uid="uid://binbrqvxydljd" path="res://com.ms.dd.sc.main/script/CircularTimer.gd" id="2_yboap"]
+
+[node name="TimerGame" type="Control" unique_id=1008966281]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_sw1q6")
+
+[node name="PlayArea" type="Control" parent="." unique_id=2130687200]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="PlayArea" unique_id=1621160129]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PlayArea/CenterContainer" unique_id=1409479123]
+custom_minimum_size = Vector2(0, 700)
+layout_mode = 2
+theme_override_constants/separation = 36
+
+[node name="AttemptBadge" type="Label" parent="PlayArea/CenterContainer/VBoxContainer" unique_id=1969509646]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "1차 시도"
+horizontal_alignment = 1
+
+[node name="CircularTimer" type="Control" parent="PlayArea/CenterContainer/VBoxContainer" unique_id=364702945]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 400)
+layout_mode = 2
+script = ExtResource("2_yboap")
+
+[node name="TimeLabel" type="Label" parent="PlayArea/CenterContainer/VBoxContainer/CircularTimer" unique_id=1840214476]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -130.5
+offset_top = -52.5
+offset_right = 130.5
+offset_bottom = 52.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 76
+text = "\"00:00\""
+horizontal_alignment = 1
+
+[node name="BtnStart" type="Button" parent="PlayArea/CenterContainer/VBoxContainer" unique_id=1690220307]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "start"
+
+[node name="ResultArea" type="Control" parent="." unique_id=1900159271]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="ResultArea" unique_id=112902612]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ResultArea/CenterContainer" unique_id=849219411]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Label" type="Label" parent="ResultArea/CenterContainer/VBoxContainer" unique_id=1148067304]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+
+[node name="BoxAttempt1" type="PanelContainer" parent="ResultArea/CenterContainer/VBoxContainer" unique_id=1674625884]
+custom_minimum_size = Vector2(680, 120)
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="ResultArea/CenterContainer/VBoxContainer/BoxAttempt1" unique_id=1385812141]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 18
+
+[node name="ResultLabel1" type="Label" parent="ResultArea/CenterContainer/VBoxContainer/BoxAttempt1/MarginContainer" unique_id=358809286]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "\"1차 시도 결과\""
+vertical_alignment = 1
+
+[node name="BoxAttempt2" type="PanelContainer" parent="ResultArea/CenterContainer/VBoxContainer" unique_id=913163990]
+custom_minimum_size = Vector2(680, 120)
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="ResultArea/CenterContainer/VBoxContainer/BoxAttempt2" unique_id=2015934371]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 18
+
+[node name="ResultLabel2" type="Label" parent="ResultArea/CenterContainer/VBoxContainer/BoxAttempt2/MarginContainer" unique_id=1798648503]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "\"2차 시도 결과\""
+vertical_alignment = 1
+
+[node name="BtnBack" type="Button" parent="ResultArea/CenterContainer/VBoxContainer" unique_id=19489303]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(680, 80)
+layout_mode = 2
+text = "나가기"
