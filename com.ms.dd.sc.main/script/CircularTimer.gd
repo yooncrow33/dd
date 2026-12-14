@@ -255,3 +255,23 @@ func _draw_gradient_arc(
 		colors.append(final_col)
 	
 	draw_polyline_colors(points, colors, width, true)
+
+## 구간별 차등 정지 이펙트 (성공: 팽창+스파크 / 실패: 수축)
+func play_tier_stop_effect(pos: Vector2, is_win: bool, spawn_sparks: bool, scale_factor: float) -> void:
+	_stop_t = 0.0
+	if pos.x >= 0.0:
+		_click_pos = pos
+		_has_click_pos = true
+	else:
+		_click_pos = size * 0.5
+		_has_click_pos = false
+	
+	if spawn_sparks:
+		var spark_count := 32 if is_win else 16
+		var spark_speed := 420.0 if is_win else 280.0
+		_spawn_ring_sparks(spark_count, fill_color.lerp(Color.WHITE, 0.45), spark_speed)
+	else:
+		_sparks.clear()
+	
+	set_process(true)
+	queue_redraw()
