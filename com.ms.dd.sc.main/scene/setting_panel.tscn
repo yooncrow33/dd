@@ -1,0 +1,132 @@
+[gd_scene format=3 uid="uid://iia0xwc65c53"]
+
+[ext_resource type="Script" uid="uid://bbcv068f7wlxc" path="res://com.ms.dd.sc.main/script/setting_panel.gd" id="1_ki5fq"]
+
+[node name="SettingPanel" type="Control" unique_id=500383538]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ki5fq")
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1903747539]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=70326706]
+layout_mode = 2
+
+[node name="NormalSection" type="VBoxContainer" parent="CenterContainer/VBoxContainer" unique_id=296400735]
+layout_mode = 2
+
+[node name="NormalPreviewLabel" type="Label" parent="CenterContainer/VBoxContainer/NormalSection" unique_id=2058311392]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1200, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/VBoxContainer/NormalSection" unique_id=1202633956]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="BtnNormalSub100" type="Button" parent="CenterContainer/VBoxContainer/NormalSection/HBoxContainer" unique_id=256950462]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "-100"
+
+[node name="BtnNormalSub10" type="Button" parent="CenterContainer/VBoxContainer/NormalSection/HBoxContainer" unique_id=1544697]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "-10"
+
+[node name="InputNormal" type="LineEdit" parent="CenterContainer/VBoxContainer/NormalSection/HBoxContainer" unique_id=462708042]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 80)
+layout_mode = 2
+
+[node name="BtnNormalAdd10" type="Button" parent="CenterContainer/VBoxContainer/NormalSection/HBoxContainer" unique_id=2043354517]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "+10"
+
+[node name="BtnNormalAdd100" type="Button" parent="CenterContainer/VBoxContainer/NormalSection/HBoxContainer" unique_id=1692523578]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "+100"
+
+[node name="HardSection" type="VBoxContainer" parent="CenterContainer/VBoxContainer" unique_id=1353964298]
+layout_mode = 2
+
+[node name="HardPreviewLabel" type="Label" parent="CenterContainer/VBoxContainer/HardSection" unique_id=876694148]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/VBoxContainer/HardSection" unique_id=489709694]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="BtnHardSub100" type="Button" parent="CenterContainer/VBoxContainer/HardSection/HBoxContainer" unique_id=650995186]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "-100"
+
+[node name="BtnHardSub10" type="Button" parent="CenterContainer/VBoxContainer/HardSection/HBoxContainer" unique_id=1909206746]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "-10"
+
+[node name="InputHard" type="LineEdit" parent="CenterContainer/VBoxContainer/HardSection/HBoxContainer" unique_id=817433444]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 80)
+layout_mode = 2
+
+[node name="BtnHardAdd10" type="Button" parent="CenterContainer/VBoxContainer/HardSection/HBoxContainer" unique_id=513767104]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "+10"
+
+[node name="BtnHardAdd100" type="Button" parent="CenterContainer/VBoxContainer/HardSection/HBoxContainer" unique_id=1160966459]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "+10
+"
+
+[node name="BtnSave" type="Button" parent="CenterContainer/VBoxContainer" unique_id=832714154]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+text = "Save and back"
+
+[node name="BtnCancel" type="Button" parent="CenterContainer/VBoxContainer" unique_id=720011766]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+text = "Cancel"

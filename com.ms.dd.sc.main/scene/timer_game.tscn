@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cj5eapackn6u4"]
 
-[ext_resource type="Script" uid="uid://cfo853g842t6e" path="res://com.ms.dd.sc.main/scene/timer_game.gd" id="1_sw1q6"]
+[ext_resource type="Script" uid="uid://cfo853g842t6e" path="res://com.ms.dd.sc.main/script/timer_game.gd" id="1_sw1q6"]
 [ext_resource type="Script" uid="uid://binbrqvxydljd" path="res://com.ms.dd.sc.main/script/CircularTimer.gd" id="2_yboap"]
 
 [node name="TimerGame" type="Control" unique_id=1008966281]

@@ -46,6 +46,13 @@ layout_mode = 2
 size_flags_horizontal = 4
 text = "ContentMode."
 
+[node name="BtnSettings" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1777574631]
+custom_minimum_size = Vector2(320, 80)
+custom_maximum_size = Vector2(440, 100)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Go to edit settings."
+
 [node name="BtnStats" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1918514179]
 custom_minimum_size = Vector2(320, 80)
 custom_maximum_size = Vector2(440, 100)

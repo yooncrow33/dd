@@ -1,6 +1,28 @@
 [gd_scene format=3 uid="uid://dkqku8phg0eo3"]
 
 [ext_resource type="Script" uid="uid://ba4uk2afvy326" path="res://com.ms.dd.sc.main/script/mod_select.gd" id="1_3ypd2"]
+[ext_resource type="Texture2D" uid="uid://c6obvmf0vdgq3" path="res://ddIconNeT.svg" id="2_t3mpe"]
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_t3mpe"]
+color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ylrxc"]
+bg_color = Color(0.13866703, 0.13866703, 0.13866703, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.33026147, 0.33026147, 0.33026147, 1)
+border_blend = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_t3mpe"]
+bg_color = Color(0.79607844, 0.13725491, 0.13725491, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.33026147, 0.33026147, 0.33026147, 1)
+border_blend = true
 
 [node name="ModSelect" type="Control" unique_id=1059302161]
 layout_mode = 3
@@ -19,27 +41,50 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="TextureRect" type="TextureRect" parent="." unique_id=779886160]
+layout_mode = 1
+offset_left = 28.0
+offset_top = 25.0
+offset_right = 511.55554
+offset_bottom = 127.0
+texture = ExtResource("2_t3mpe")
+expand_mode = 1
+
+[node name="BtnDevBack" type="Button" parent="." unique_id=888709256]
+custom_minimum_size = Vector2(200, 50)
+custom_maximum_size = Vector2(300, 70)
+layout_mode = 0
+offset_left = 11.0
+offset_top = 661.0
+offset_right = 211.0
+offset_bottom = 711.0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_styles/normal = SubResource("StyleBoxLine_t3mpe")
+text = "back to DevMod."
+
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=1047533410]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_bottom = -75.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=494159841]
+custom_maximum_size = Vector2(-1, 330)
 layout_mode = 2
-theme_override_constants/separation = 50
+theme_override_constants/separation = 30
 
 [node name="Label" type="Label" parent="CenterContainer/VBoxContainer" unique_id=877175060]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.012617188, 0.012617188, 0.012617188, 1)
 theme_override_font_sizes/font_size = 42
-text = "in dev"
+text = "[ SELECT MODE ]"
 horizontal_alignment = 1
 
 [node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/VBoxContainer" unique_id=1459777355]
-custom_minimum_size = Vector2(900, 500)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -48,22 +93,16 @@ offset_transform_rotation = 6.2831855
 theme_override_constants/separation = 40
 
 [node name="BtnNormal" type="Button" parent="CenterContainer/VBoxContainer/HBoxContainer" unique_id=808035272]
-custom_minimum_size = Vector2(500, 500)
+custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 64
-text = "nomal"
+theme_override_font_sizes/font_size = 45
+theme_override_styles/normal = SubResource("StyleBoxFlat_ylrxc")
+text = "NOMAL"
 
-[node name="BtnHard" type="Button" parent="CenterContainer/VBoxContainer/HBoxContainer" unique_id=1259924869]
-custom_minimum_size = Vector2(500, 500)
+[node name="BtnHard" type="Button" parent="CenterContainer/VBoxContainer/HBoxContainer" unique_id=196877277]
+custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 64
-text = "hard
-"
-
-[node name="BtnDevBack" type="Button" parent="CenterContainer/VBoxContainer" unique_id=888709256]
-custom_minimum_size = Vector2(200, 50)
-custom_maximum_size = Vector2(300, 70)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-text = "back to DevMod."
+theme_override_colors/font_color = Color(16.638432, 16.638432, 16.638432, 1)
+theme_override_font_sizes/font_size = 45
+theme_override_styles/normal = SubResource("StyleBoxFlat_t3mpe")
+text = "HARD"

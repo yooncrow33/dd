@@ -3,7 +3,7 @@ extends Control
 func _ready() -> void:
 	$CenterContainer/VBoxContainer/HBoxContainer/BtnNormal.pressed.connect(_on_mode_selected.bind(false))
 	$CenterContainer/VBoxContainer/HBoxContainer/BtnHard.pressed.connect(_on_mode_selected.bind(true))
-	$CenterContainer/VBoxContainer/BtnDevBack.pressed.connect(_on_dev_back_pressed)
+	$BtnDevBack.pressed.connect(_on_dev_back_pressed)
 
 func _on_mode_selected(hard: bool) -> void:
 	GameData.is_hard_mode = hard
