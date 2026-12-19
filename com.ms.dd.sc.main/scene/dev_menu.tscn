@@ -36,7 +36,7 @@ custom_minimum_size = Vector2(640, 160)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.012617188, 0.012617188, 0.012617188, 1)
 theme_override_font_sizes/font_size = 64
-text = "DeveloperMode."
+text = "개발자 환경"
 horizontal_alignment = 1
 
 [node name="BtnContent" type="Button" parent="CenterContainer/VBoxContainer" unique_id=18441078]
@@ -44,26 +44,38 @@ custom_minimum_size = Vector2(320, 80)
 custom_maximum_size = Vector2(440, 100)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "ContentMode."
+theme_override_font_sizes/font_size = 26
+text = "타이머(부스에 오는 사람용)"
 
 [node name="BtnSettings" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1777574631]
 custom_minimum_size = Vector2(320, 80)
 custom_maximum_size = Vector2(440, 100)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Go to edit settings."
+theme_override_font_sizes/font_size = 45
+text = "보정값 설정"
 
 [node name="BtnStats" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1918514179]
 custom_minimum_size = Vector2(320, 80)
 custom_maximum_size = Vector2(440, 100)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "StatsIsNotAleadyYet."
+theme_override_font_sizes/font_size = 64
+text = "통계"
+
+[node name="BtnCredits" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1026054731]
+custom_minimum_size = Vector2(320, 80)
+custom_maximum_size = Vector2(440, 100)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 55
+text = "크레딧"
 
 [node name="BtnQuit" type="Button" parent="CenterContainer/VBoxContainer" unique_id=183660438]
 custom_minimum_size = Vector2(320, 80)
 custom_maximum_size = Vector2(440, 100)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Exit
+theme_override_font_sizes/font_size = 64
+text = "탈북
 "

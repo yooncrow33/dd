@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://l1mdbo58m3ik"]
+
+[node name="TutorialPanel" type="Control" unique_id=1204665644]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

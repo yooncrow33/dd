@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://cx0exgh5va1ns"]
+
+[ext_resource type="Script" uid="uid://cctk2krke6euf" path="res://com.ms.dd.sc.main/script/credits.gd" id="1_dhwc7"]
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_midve"]
+color = Color(0, 0, 0, 0)
+
+[node name="Credits" type="Control" unique_id=1952733516]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_dhwc7")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=229702248]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.012617188, 0.012617188, 0.012617188, 1)
+
+[node name="BtnBack" type="Button" parent="." unique_id=686459748]
+custom_minimum_size = Vector2(200, 50)
+custom_maximum_size = Vector2(300, 70)
+layout_mode = 0
+offset_left = 11.0
+offset_top = 661.0
+offset_right = 211.0
+offset_bottom = 711.0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_styles/normal = SubResource("StyleBoxLine_midve")
+text = "back to DevMod."
+
+[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=303356157]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -61.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RichTextLabel" type="RichTextLabel" parent="ScrollContainer" unique_id=1360775394]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+bbcode_enabled = true
+text = "
+
+
+[center]
+[b][font_size=32]CREDITS[/font_size][/b]
+
+[b]Game Director[/b]
+yooncrow33
+
+[b]Lead Programmer & Systems[/b]
+yooncrow33
+
+[b]Gameplay & Logic[/b]
+yooncrow33
+
+[b]UI / UX Implementation[/b]
+yooncrow33
+
+[b]Build, QA & Publishing[/b]
+yooncrow33
+
+
+----------------------------------------
+[b][font_size=24]LICENSES[/font_size][/b]
+
+[b]Software License (MIT)[/b]
+Copyright (c) 2026 MichinSoft™ 
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+[b]Powered by Godot Engine (MIT)[/b]
+This game uses Godot Engine, available under the following license:
+
+Copyright (c) 2014-present Godot Engine contributors.
+Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+[/center]
+
+
+"
+horizontal_alignment = 1
+vertical_alignment = 1

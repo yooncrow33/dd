@@ -24,6 +24,15 @@ border_width_bottom = 4
 border_color = Color(0.33026147, 0.33026147, 0.33026147, 1)
 border_blend = true
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1mwki"]
+bg_color = Color(0.8, 0.13333334, 0.13333334, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wmo2f"]
+bg_color = Color(0.8, 0.13333334, 0.13333334, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xvgqk"]
+bg_color = Color(0.6745098, 0.10980392, 0.11372549, 1)
+
 [node name="ModSelect" type="Control" unique_id=1059302161]
 layout_mode = 3
 anchors_preset = 15
@@ -97,7 +106,7 @@ custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 45
 theme_override_styles/normal = SubResource("StyleBoxFlat_ylrxc")
-text = "NOMAL"
+text = "중급"
 
 [node name="BtnHard" type="Button" parent="CenterContainer/VBoxContainer/HBoxContainer" unique_id=196877277]
 custom_minimum_size = Vector2(220, 0)
@@ -105,4 +114,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(16.638432, 16.638432, 16.638432, 1)
 theme_override_font_sizes/font_size = 45
 theme_override_styles/normal = SubResource("StyleBoxFlat_t3mpe")
-text = "HARD"
+theme_override_styles/normal_mirrored = SubResource("StyleBoxFlat_1mwki")
+theme_override_styles/hover = SubResource("StyleBoxFlat_wmo2f")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_xvgqk")
+text = "핵지옥"

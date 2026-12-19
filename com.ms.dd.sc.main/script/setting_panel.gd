@@ -39,6 +39,8 @@ func _ready() -> void:
 	
 	btn_save.pressed.connect(_on_save_pressed)
 	btn_cancel.pressed.connect(_on_cancel_pressed)
+	
+	open_settings()	
 
 # 창을 열 때 호출
 func open_settings() -> void:

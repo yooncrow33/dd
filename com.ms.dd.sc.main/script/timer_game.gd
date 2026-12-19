@@ -308,6 +308,13 @@ var _in_use_popups: Array[Label] = []
 @onready var btn_back: Button = %BtnBack
 @onready var screen_flash: ColorRect = get_node_or_null("ColorRect")
 
+var _t_scene_enter: int = 0
+var _t_start_1: int = 0
+var _t_stop_1: int = 0
+var _t_start_2: int = 0
+var _t_stop_2: int = 0
+var _t_to_result: int = 0
+
 func _ready() -> void:
 	time_label.pivot_offset = time_label.size * 0.5
 	circular_timer.pivot_offset = circular_timer.size * 0.5
@@ -326,6 +333,8 @@ func _ready() -> void:
 	play_area.visible = true
 	play_area.position.x = 0.0
 	_setup_ready_state(1)
+	
+	_t_scene_enter = Time.get_ticks_usec()
 
 # 미리 라벨 풀을 생성해 런타임 생성/파괴 연산 비용 제거
 func _init_popup_pool() -> void:
@@ -379,6 +388,7 @@ func _set_buttons_interactive(enabled: bool) -> void:
 	btn_back.disabled = not enabled
 	btn_back.mouse_filter = Control.MOUSE_FILTER_STOP if enabled else Control.MOUSE_FILTER_IGNORE
 
+# _setup_ready_state 함수에 색상 초기화 1줄 추가
 func _setup_ready_state(attempt_num: int) -> void:
 	elapsed_sec = 0.0
 	_can_advance_to_final = false
@@ -390,6 +400,7 @@ func _setup_ready_state(attempt_num: int) -> void:
 	circular_timer.fill_color = Color(0.2, 0.85, 0.95, 1.0)
 	time_label.text = "00:00"
 	time_label.modulate = Color.WHITE
+	attempt_badge.remove_theme_color_override("font_color") # 색상 초기화
 	
 	if attempt_num == 1:
 		current_state = State.READY_1
@@ -418,12 +429,33 @@ func _on_start_button_down() -> void:
 		attempt_badge.text = "2차 시도"
 		_begin_timer(State.RUNNING_2)
 
-func _begin_timer(next_running_state: State) -> void:
+# _begin_timer 함수 수정: 시작 시 안내 문구 및 주작 여부 표시
+func _begin_timer(next_running_state: State) -> void:	
 	_set_buttons_interactive(false)
 	btn_start.visible = false
 	start_time_usec = Time.get_ticks_usec()
+	if next_running_state == State.RUNNING_1:
+		_t_start_1 = start_time_usec
+	elif next_running_state == State.RUNNING_2:
+		_t_start_2 = start_time_usec
 	current_state = next_running_state
 	circular_timer.play_start_effect()
+	
+	# 안내 문구 설정 및 보정값(주작) 표시
+	var offset: float
+
+	if GameData.is_hard_mode: # GameData.is_hard_mode == true 와 동일한 의미입니다.
+		offset = float(GameConfig.hard_tolerance) # 하드 모드용 변수명으로 변경
+	else:
+		offset = float(GameConfig.normal_tolerance) # 일반 모드용 변수명으로 변경
+	
+	if not is_zero_approx(offset):
+		var sign_str := "+" if offset > 0.0 else ""
+		attempt_badge.text = "아무 곳이나 터치해 스탑!  %s%.2f초만큼 주작중!!!" % [sign_str, offset]
+		attempt_badge.add_theme_color_override("font_color", Color.RED)
+	else:
+		attempt_badge.text = "아무 곳이나 터치해 스탑!"
+		attempt_badge.remove_theme_color_override("font_color")
 
 func _input(event: InputEvent) -> void:
 	# 2차 시도 판정 후, 아무 곳이나 터치하면 최종 결과로 슬라이드
@@ -452,7 +484,7 @@ func _process(delta: float) -> void:
 		_popup_timer -= delta
 		if _popup_timer <= 0.0:
 			_spawn_one_popup()
-			_popup_timer = randf_range(0.35, 0.52)
+			_popup_timer = randf_range(0.25, 0.52)
 
 	if current_state != State.RUNNING_1 and current_state != State.RUNNING_2:
 		return
@@ -476,6 +508,7 @@ func _process(delta: float) -> void:
 	else:
 		time_label.text = _format_time(elapsed_sec)
 
+# _stop_timer 함수 수정: 정지 시 라벨 색상 및 문구 복구
 func _stop_timer(local_touch_pos: Vector2 = Vector2(-1, -1)) -> void:
 	elapsed_sec = (Time.get_ticks_usec() - start_time_usec) / 1_000_000.0
 	if elapsed_sec >= MAX_TIME:
@@ -490,10 +523,13 @@ func _stop_timer(local_touch_pos: Vector2 = Vector2(-1, -1)) -> void:
 	time_label.text = formatted
 	
 	_play_stop_effect(elapsed_sec)
+	attempt_badge.remove_theme_color_override("font_color") # 색상 초기화
 	
 	if current_state == State.RUNNING_1:
+		_t_stop_1 = Time.get_ticks_usec()
 		record_1 = elapsed_sec
 		current_state = State.RESULT_1
+		attempt_badge.text = "1차 시도" # 문구 복구
 		btn_start.text = "2차 시도"
 		btn_start.visible = true
 		
@@ -502,6 +538,7 @@ func _stop_timer(local_touch_pos: Vector2 = Vector2(-1, -1)) -> void:
 			_set_buttons_interactive(true)
 		
 	elif current_state == State.RUNNING_2:
+		_t_stop_2 = Time.get_ticks_usec()
 		record_2 = elapsed_sec
 		current_state = State.RESULT_2
 		_can_advance_to_final = false
@@ -630,6 +667,8 @@ func _trigger_screen_flash(flash_color: Color, duration: float) -> void:
 		_flash_tween.kill()
 		
 	screen_flash.color = flash_color
+	screen_flash.visible = true # 이펙트 발생 시에만 표시
+	
 	_flash_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_flash_tween.tween_property(screen_flash, "color:a", 0.0, duration)
 
@@ -732,6 +771,18 @@ func _spawn_one_popup() -> void:
 	)
 
 func _slide_to_final_result() -> void:
+	_t_to_result = Time.get_ticks_usec()
+	var won_any: bool = (roundi(record_1 * 100.0) == TARGET_CS) or (roundi(record_2 * 100.0) == TARGET_CS)
+	StatsStore.record_session({
+		"is_hard": GameData.is_hard_mode,
+		"target": TARGET_TIME,
+		"rec1": record_1,
+		"rec2": record_2,
+		"enter_to_s1": maxf(0.0, (_t_start_1 - _t_scene_enter) / 1_000_000.0),
+		"s1_to_s2": maxf(0.0, (_t_start_2 - _t_stop_1) / 1_000_000.0),
+		"s2_to_result": maxf(0.0, (_t_to_result - _t_stop_2) / 1_000_000.0),
+		"won": won_any
+	})
 	current_state = State.FINAL_RESULT
 	_popup_active = false
 	_set_buttons_interactive(true)

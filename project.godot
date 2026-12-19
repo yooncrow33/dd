@@ -14,13 +14,13 @@ config/name="DD"
 run/main_scene="uid://c1ow7qm2ea3jj"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 run/max_fps=60
-config/icon="res://icon.svg"
 
 [autoload]
 
 GameData="*uid://5aebx1ylwwcq"
 SceneTransition="*uid://cmxvo7hy72v1k"
 GameConfig="*uid://sbjeg6tg3oww"
+CanvasLayerGlobal="*uid://23o0sslmv7rn"
 
 [display]
 
