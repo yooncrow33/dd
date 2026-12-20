@@ -54,8 +54,8 @@ grow_vertical = 2
 layout_mode = 1
 offset_left = 28.0
 offset_top = 25.0
-offset_right = 511.55554
-offset_bottom = 127.0
+offset_right = 321.92593
+offset_bottom = 87.0
 texture = ExtResource("2_t3mpe")
 expand_mode = 1
 
@@ -77,23 +77,25 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_bottom = -75.0
+offset_bottom = -61.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=494159841]
-custom_maximum_size = Vector2(-1, 330)
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=1625267772]
+layout_mode = 2
+
+[node name="VBoxModeSelect" type="VBoxContainer" parent="CenterContainer/VBoxContainer" unique_id=494159841]
 layout_mode = 2
 theme_override_constants/separation = 30
 
-[node name="Label" type="Label" parent="CenterContainer/VBoxContainer" unique_id=877175060]
+[node name="Label" type="Label" parent="CenterContainer/VBoxContainer/VBoxModeSelect" unique_id=877175060]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.012617188, 0.012617188, 0.012617188, 1)
 theme_override_font_sizes/font_size = 42
 text = "[ SELECT MODE ]"
 horizontal_alignment = 1
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/VBoxContainer" unique_id=1459777355]
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/VBoxContainer/VBoxModeSelect" unique_id=1459777355]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -101,14 +103,14 @@ offset_transform_enabled = true
 offset_transform_rotation = 6.2831855
 theme_override_constants/separation = 40
 
-[node name="BtnNormal" type="Button" parent="CenterContainer/VBoxContainer/HBoxContainer" unique_id=808035272]
+[node name="BtnNormal" type="Button" parent="CenterContainer/VBoxContainer/VBoxModeSelect/HBoxContainer" unique_id=808035272]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 45
 theme_override_styles/normal = SubResource("StyleBoxFlat_ylrxc")
 text = "중급"
 
-[node name="BtnHard" type="Button" parent="CenterContainer/VBoxContainer/HBoxContainer" unique_id=196877277]
+[node name="BtnHard" type="Button" parent="CenterContainer/VBoxContainer/VBoxModeSelect/HBoxContainer" unique_id=196877277]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(16.638432, 16.638432, 16.638432, 1)
@@ -118,3 +120,116 @@ theme_override_styles/normal_mirrored = SubResource("StyleBoxFlat_1mwki")
 theme_override_styles/hover = SubResource("StyleBoxFlat_wmo2f")
 theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_xvgqk")
 text = "핵지옥"
+
+[node name="RankingToolBar" type="HBoxContainer" parent="CenterContainer/VBoxContainer/VBoxModeSelect" unique_id=860784882]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="BtnRankNormal" type="Button" parent="CenterContainer/VBoxContainer/VBoxModeSelect/RankingToolBar" unique_id=324635065]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "일반 랭크"
+
+[node name="BtnRankHard" type="Button" parent="CenterContainer/VBoxContainer/VBoxModeSelect/RankingToolBar" unique_id=1893343054]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "하드 랭크"
+
+[node name="BtnRefreshRank" type="Button" parent="CenterContainer/VBoxContainer/VBoxModeSelect/RankingToolBar" unique_id=383587483]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "새로고침"
+
+[node name="BtnNetSetting" type="Button" parent="CenterContainer/VBoxContainer/VBoxModeSelect/RankingToolBar" unique_id=483170853]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "NetSet"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/VBoxContainer/VBoxModeSelect" unique_id=2059641823]
+custom_minimum_size = Vector2(700, 350)
+layout_mode = 2
+
+[node name="ModRankList" type="VBoxContainer" parent="CenterContainer/VBoxContainer/VBoxModeSelect/ScrollContainer" unique_id=6094395]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="NetPopup" type="ColorRect" parent="." unique_id=2117109216]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.01, 0.01, 0.654902)
+
+[node name="CenterContainer" type="CenterContainer" parent="NetPopup" unique_id=94586157]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -60.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="NetPopup/CenterContainer" unique_id=519537693]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="NetPopup/CenterContainer/PanelContainer" unique_id=1008959945]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxContainer" type="VBoxContainer" parent="NetPopup/CenterContainer/PanelContainer/MarginContainer" unique_id=1095033487]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="NetPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1114212399]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "로컬 랭킹 연결 설정"
+
+[node name="InputHostIp" type="LineEdit" parent="NetPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1721792707]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+
+[node name="LabelPingResult" type="Label" parent="NetPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=955618620]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "null"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="NetPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1232126893]
+layout_mode = 2
+
+[node name="BtnSavePing" type="Button" parent="NetPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=647383245]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "저장 및 연결 T"
+
+[node name="BtnCloseNet" type="Button" parent="NetPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=971206713]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "닫기"
+
+[node name="BtnGoHost" type="Button" parent="NetPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1644201653]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "이 기기를 호스트로 열기"

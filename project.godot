@@ -17,6 +17,7 @@ run/max_fps=60
 
 [autoload]
 
+RankingNet="*uid://bixnwcbxpxnat"
 ShaderLayer="*uid://23o0sslmv7rn"
 GameData="*uid://5aebx1ylwwcq"
 SceneTransition="*uid://cmxvo7hy72v1k"
@@ -33,6 +34,7 @@ window/main_scene="uid://cj5eapackn6u4"
 [input_devices]
 
 pointing/android/disable_scroll_deadzone=true
+pointing/emulate_touch_from_mouse=true
 
 [physics]
 

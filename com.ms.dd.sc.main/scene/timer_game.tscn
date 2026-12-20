@@ -147,9 +147,218 @@ theme_override_font_sizes/font_size = 28
 text = "\"2차 시도 결과\""
 vertical_alignment = 1
 
+[node name="BtnOpenRank" type="Button" parent="ResultArea/CenterContainer/VBoxContainer" unique_id=727180144]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(680, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+
 [node name="BtnBack" type="Button" parent="ResultArea/CenterContainer/VBoxContainer" unique_id=19489303]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(680, 80)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "나가기"
+
+[node name="RankPopup" type="ColorRect" parent="." unique_id=914395816]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.01, 0.01, 0.654902)
+
+[node name="CenterContainer" type="CenterContainer" parent="RankPopup" unique_id=1857368936]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="RankPopup/CenterContainer" unique_id=662188313]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="RankPopup/CenterContainer/PanelContainer" unique_id=1516816589]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="VBoxContainer" type="VBoxContainer" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer" unique_id=452274759]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="LabelPopupTitle" type="Label" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1456543205]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="LabelBestScore" type="Label" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1945236255]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="StepInput" type="VBoxContainer" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=283304581]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 20
+
+[node name="LabelIdDisplay" type="Label" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput" unique_id=92146143]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 45
+text = "default"
+horizontal_alignment = 1
+
+[node name="LabelFeedback" type="Label" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput" unique_id=882140639]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 45
+text = "default"
+horizontal_alignment = 1
+
+[node name="KeypadGrid" type="GridContainer" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput" unique_id=20287103]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 3
+
+[node name="1" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput/KeypadGrid" unique_id=113398649]
+custom_minimum_size = Vector2(120, 100)
+custom_maximum_size = Vector2(-1, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
+text = "1"
+
+[node name="2" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput/KeypadGrid" unique_id=1936695624]
+custom_minimum_size = Vector2(120, 100)
+custom_maximum_size = Vector2(-1, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
+text = "2"
+
+[node name="3" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput/KeypadGrid" unique_id=324024317]
+custom_minimum_size = Vector2(120, 100)
+custom_maximum_size = Vector2(-1, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
+text = "3
+"
+
+[node name="4" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput/KeypadGrid" unique_id=1778638157]
+custom_minimum_size = Vector2(120, 100)
+custom_maximum_size = Vector2(-1, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
+text = "4"
+
+[node name="5" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput/KeypadGrid" unique_id=79603600]
+custom_minimum_size = Vector2(120, 100)
+custom_maximum_size = Vector2(-1, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
+text = "5"
+
+[node name="6" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput/KeypadGrid" unique_id=792637060]
+custom_minimum_size = Vector2(120, 100)
+custom_maximum_size = Vector2(-1, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
+text = "6"
+
+[node name="7" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput/KeypadGrid" unique_id=1661248649]
+custom_minimum_size = Vector2(120, 100)
+custom_maximum_size = Vector2(-1, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
+text = "7"
+
+[node name="8" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput/KeypadGrid" unique_id=1565341391]
+custom_minimum_size = Vector2(120, 100)
+custom_maximum_size = Vector2(-1, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
+text = "8"
+
+[node name="9" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput/KeypadGrid" unique_id=971066579]
+custom_minimum_size = Vector2(120, 100)
+custom_maximum_size = Vector2(-1, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
+text = "9"
+
+[node name="ActionRow" type="HBoxContainer" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput" unique_id=911331254]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="BtnBackspace" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput/ActionRow" unique_id=1854907018]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "←"
+
+[node name="BtnSubmit" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput/ActionRow" unique_id=160568320]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "확인"
+
+[node name="BtnCancelInput" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput/ActionRow" unique_id=409230298]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 70)
+custom_maximum_size = Vector2(-1, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "취소"
+
+[node name="BtnNum0" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput/ActionRow" unique_id=1597576808]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 70)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
+text = "0"
+
+[node name="StepDone" type="VBoxContainer" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=545436043]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LabelDoneMsg" type="Label" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepDone" unique_id=1141838328]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+
+[node name="BtnClosePopup" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepDone" unique_id=652709174]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Done"

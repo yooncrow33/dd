@@ -297,6 +297,13 @@ var _all_popup_nodes: Array[Label] = []
 var _available_popups: Array[Label] = []
 var _in_use_popups: Array[Label] = []
 
+# 랭킹 팝업 및 통계(방법 A) 제어 변수
+var _input_student_id: String = ""
+var _best_record_sec: float = 0.0
+var _session_recorded: bool = false
+var _waiting_rank_response: bool = false
+var _rank_submitted: bool = false
+
 @onready var play_area: Control = %PlayArea
 @onready var result_area: Control = %ResultArea
 @onready var attempt_badge: Label = %AttemptBadge
@@ -305,8 +312,24 @@ var _in_use_popups: Array[Label] = []
 @onready var btn_start: Button = %BtnStart
 @onready var result_label_1: Label = %ResultLabel1
 @onready var result_label_2: Label = %ResultLabel2
+@onready var btn_open_rank: Button = %BtnOpenRank
 @onready var btn_back: Button = %BtnBack
 @onready var screen_flash: ColorRect = get_node_or_null("ColorRect")
+
+# 랭킹 등록 팝업 노드 (StepChoice 제외 버전)
+@onready var rank_popup: ColorRect = %RankPopup
+@onready var label_popup_title: Label = %LabelPopupTitle
+@onready var label_best_score: Label = %LabelBestScore
+@onready var step_input: VBoxContainer = %StepInput
+@onready var label_id_display: Label = %LabelIdDisplay
+@onready var label_feedback: Label = %LabelFeedback
+@onready var keypad_grid: GridContainer = %RankPopup.find_child("KeypadGrid", true, false) as GridContainer
+@onready var btn_backspace: Button = %BtnBackspace
+@onready var btn_submit: Button = %BtnSubmit
+@onready var btn_cancel_input: Button = %BtnCancelInput
+@onready var step_done: VBoxContainer = %StepDone
+@onready var label_done_msg: Label = %LabelDoneMsg
+@onready var btn_close_popup: Button = %BtnClosePopup
 
 var _t_scene_enter: int = 0
 var _t_start_1: int = 0
@@ -318,25 +341,25 @@ var _t_to_result: int = 0
 func _ready() -> void:
 	time_label.pivot_offset = time_label.size * 0.5
 	circular_timer.pivot_offset = circular_timer.size * 0.5
-	
+
 	if screen_flash:
 		screen_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		screen_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
 		screen_flash.color = Color(1.0, 1.0, 1.0, 0.0)
-	
+
 	_init_popup_pool()
-	
+	_init_rank_popup()
+
 	btn_start.button_down.connect(_on_start_button_down)
 	btn_back.pressed.connect(_on_back_pressed)
-	
+
 	result_area.visible = false
 	play_area.visible = true
 	play_area.position.x = 0.0
 	_setup_ready_state(1)
-	
+
 	_t_scene_enter = Time.get_ticks_usec()
 
-# 미리 라벨 풀을 생성해 런타임 생성/파괴 연산 비용 제거
 func _init_popup_pool() -> void:
 	for i in range(POPUP_POOL_SIZE):
 		var lbl := Label.new()
@@ -346,11 +369,11 @@ func _init_popup_pool() -> void:
 		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08, 0.95))
 		lbl.add_theme_constant_override("outline_size", 9)
-		
+
 		add_child(lbl)
 		if screen_flash and screen_flash.get_parent() == self:
 			move_child(lbl, maxi(screen_flash.get_index(), 0))
-			
+
 		_all_popup_nodes.append(lbl)
 		_available_popups.append(lbl)
 
@@ -371,7 +394,7 @@ func _release_popup_label(lbl: Label) -> void:
 		if old_tw and old_tw.is_valid():
 			old_tw.kill()
 		lbl.remove_meta("tween")
-		
+
 	lbl.visible = false
 	_in_use_popups.erase(lbl)
 	if not _available_popups.has(lbl):
@@ -388,11 +411,13 @@ func _set_buttons_interactive(enabled: bool) -> void:
 	btn_back.disabled = not enabled
 	btn_back.mouse_filter = Control.MOUSE_FILTER_STOP if enabled else Control.MOUSE_FILTER_IGNORE
 
-# _setup_ready_state 함수에 색상 초기화 1줄 추가
 func _setup_ready_state(attempt_num: int) -> void:
 	elapsed_sec = 0.0
 	_can_advance_to_final = false
 	_popup_active = false
+	_session_recorded = false
+	_waiting_rank_response = false
+	_rank_submitted = false
 	_release_all_popups()
 	circular_timer.reset_ring()
 	circular_timer.scale = Vector2.ONE
@@ -400,8 +425,8 @@ func _setup_ready_state(attempt_num: int) -> void:
 	circular_timer.fill_color = Color(0.2, 0.85, 0.95, 1.0)
 	time_label.text = "00:00"
 	time_label.modulate = Color.WHITE
-	attempt_badge.remove_theme_color_override("font_color") # 색상 초기화
-	
+	attempt_badge.remove_theme_color_override("font_color")
+
 	if attempt_num == 1:
 		current_state = State.READY_1
 		attempt_badge.text = "1차 시도"
@@ -410,15 +435,15 @@ func _setup_ready_state(attempt_num: int) -> void:
 		current_state = State.READY_2
 		attempt_badge.text = "2차 시도"
 		btn_start.text = "시작"
-		
+
 	btn_start.visible = true
+	btn_open_rank.disabled = true
 	_set_buttons_interactive(true)
 
 func _on_start_button_down() -> void:
 	if current_state == State.READY_1:
 		_begin_timer(State.RUNNING_1)
 	elif current_state == State.RESULT_1:
-		# 1차 직후 팝업은 2차 타이머가 1.5초가 될 때까지 유지
 		elapsed_sec = 0.0
 		circular_timer.reset_ring()
 		circular_timer.scale = Vector2.ONE
@@ -429,8 +454,7 @@ func _on_start_button_down() -> void:
 		attempt_badge.text = "2차 시도"
 		_begin_timer(State.RUNNING_2)
 
-# _begin_timer 함수 수정: 시작 시 안내 문구 및 주작 여부 표시
-func _begin_timer(next_running_state: State) -> void:	
+func _begin_timer(next_running_state: State) -> void:
 	_set_buttons_interactive(false)
 	btn_start.visible = false
 	start_time_usec = Time.get_ticks_usec()
@@ -440,15 +464,13 @@ func _begin_timer(next_running_state: State) -> void:
 		_t_start_2 = start_time_usec
 	current_state = next_running_state
 	circular_timer.play_start_effect()
-	
-	# 안내 문구 설정 및 보정값(주작) 표시
-	var offset: float
 
-	if GameData.is_hard_mode: # GameData.is_hard_mode == true 와 동일한 의미입니다.
-		offset = float(GameConfig.hard_tolerance) # 하드 모드용 변수명으로 변경
+	var offset: float
+	if GameData.is_hard_mode:
+		offset = float(GameConfig.hard_tolerance)
 	else:
-		offset = float(GameConfig.normal_tolerance) # 일반 모드용 변수명으로 변경
-	
+		offset = float(GameConfig.normal_tolerance)
+
 	if not is_zero_approx(offset):
 		var sign_str := "+" if offset > 0.0 else ""
 		attempt_badge.text = "아무 곳이나 터치해 스탑!  %s%.2f초만큼 주작중!!!" % [sign_str, offset]
@@ -458,7 +480,6 @@ func _begin_timer(next_running_state: State) -> void:
 		attempt_badge.remove_theme_color_override("font_color")
 
 func _input(event: InputEvent) -> void:
-	# 2차 시도 판정 후, 아무 곳이나 터치하면 최종 결과로 슬라이드
 	if current_state == State.RESULT_2 and _can_advance_to_final:
 		if event is InputEventScreenTouch and event.pressed and not event.is_echo():
 			if btn_back.visible and btn_back.get_global_rect().has_point(event.position):
@@ -470,7 +491,7 @@ func _input(event: InputEvent) -> void:
 
 	if current_state != State.RUNNING_1 and current_state != State.RUNNING_2:
 		return
-		
+
 	if event is InputEventScreenTouch and event.pressed and not event.is_echo():
 		get_viewport().set_input_as_handled()
 		if Time.get_ticks_usec() - start_time_usec < 50_000:
@@ -479,7 +500,6 @@ func _input(event: InputEvent) -> void:
 		_stop_timer(local_touch)
 
 func _process(delta: float) -> void:
-	# 연속 팝업 스폰
 	if _popup_active:
 		_popup_timer -= delta
 		if _popup_timer <= 0.0:
@@ -488,55 +508,53 @@ func _process(delta: float) -> void:
 
 	if current_state != State.RUNNING_1 and current_state != State.RUNNING_2:
 		return
-		
+
 	elapsed_sec = (Time.get_ticks_usec() - start_time_usec) / 1_000_000.0
-	
-	# 2차 타이머가 1.5초가 되면 1차 직후부터 이어지던 팝업 생성 중단
+
 	if current_state == State.RUNNING_2 and _popup_active and elapsed_sec >= 1.5:
 		_popup_active = false
-	
+
 	if elapsed_sec >= MAX_TIME:
 		elapsed_sec = MAX_TIME
 		_stop_timer(Vector2(-1, -1))
 		return
-	
+
 	var is_hidden: bool = GameData.is_hard_mode and elapsed_sec >= HARD_HIDE_TIME
 	circular_timer.set_time(elapsed_sec, is_hidden)
-	
+
 	if is_hidden:
 		time_label.text = "??:??"
 	else:
 		time_label.text = _format_time(elapsed_sec)
 
-# _stop_timer 함수 수정: 정지 시 라벨 색상 및 문구 복구
 func _stop_timer(local_touch_pos: Vector2 = Vector2(-1, -1)) -> void:
 	elapsed_sec = (Time.get_ticks_usec() - start_time_usec) / 1_000_000.0
 	if elapsed_sec >= MAX_TIME:
 		elapsed_sec = MAX_TIME
-	
+
 	if GameConfig.is_win(elapsed_sec):
 		elapsed_sec = TARGET_TIME
-		
+
 	var formatted := _format_time(elapsed_sec)
 	circular_timer.set_time(elapsed_sec, false)
 	circular_timer.play_stop_effect(local_touch_pos)
 	time_label.text = formatted
-	
+
 	_play_stop_effect(elapsed_sec)
-	attempt_badge.remove_theme_color_override("font_color") # 색상 초기화
-	
+	attempt_badge.remove_theme_color_override("font_color")
+
 	if current_state == State.RUNNING_1:
 		_t_stop_1 = Time.get_ticks_usec()
 		record_1 = elapsed_sec
 		current_state = State.RESULT_1
-		attempt_badge.text = "1차 시도" # 문구 복구
+		attempt_badge.text = "1차 시도"
 		btn_start.text = "2차 시도"
 		btn_start.visible = true
-		
+
 		await get_tree().create_timer(0.25).timeout
 		if current_state == State.RESULT_1:
 			_set_buttons_interactive(true)
-		
+
 	elif current_state == State.RUNNING_2:
 		_t_stop_2 = Time.get_ticks_usec()
 		record_2 = elapsed_sec
@@ -544,7 +562,7 @@ func _stop_timer(local_touch_pos: Vector2 = Vector2(-1, -1)) -> void:
 		_can_advance_to_final = false
 		btn_start.visible = false
 		attempt_badge.text = "화면 아무 곳이나 터치해 결과 보기"
-		
+
 		await get_tree().create_timer(0.35).timeout
 		if current_state == State.RESULT_2:
 			_can_advance_to_final = true
@@ -555,7 +573,7 @@ func _play_stop_effect(stopped_sec: float) -> void:
 	var rec_cs: int = roundi(stopped_sec * 100.0)
 	var abs_diff_cs: int = abs(rec_cs - TARGET_CS)
 	var is_win := _is_exact_win(stopped_sec) or abs_diff_cs == 0
-	
+
 	var flash_col: Color
 	var highlight_col: Color
 	var ring_scale_target: float
@@ -564,8 +582,7 @@ func _play_stop_effect(stopped_sec: float) -> void:
 	var shake_strength: float
 	var popup_pool: Array[String]
 	var popup_color: Color
-	
-	# 6단계 오차 구간별 연출 분기
+
 	if is_win:
 		flash_col = Color(1.0, 0.88, 0.2, 0.65)
 		highlight_col = Color(1.0, 0.85, 0.15)
@@ -575,7 +592,7 @@ func _play_stop_effect(stopped_sec: float) -> void:
 		shake_strength = 14.0
 		popup_pool = POPUP_TIER_WIN
 		popup_color = Color(1.0, 0.92, 0.25)
-	elif abs_diff_cs <= 10:      # 0.01 ~ 0.10초 차
+	elif abs_diff_cs <= 10:
 		flash_col = Color(1.0, 0.22, 0.22, 0.50)
 		highlight_col = Color(1.0, 0.35, 0.30)
 		ring_scale_target = 0.88
@@ -584,7 +601,7 @@ func _play_stop_effect(stopped_sec: float) -> void:
 		shake_strength = 18.0
 		popup_pool = POPUP_TIER_010
 		popup_color = Color(1.0, 0.45, 0.40)
-	elif abs_diff_cs <= 50:      # 0.11 ~ 0.50초 차
+	elif abs_diff_cs <= 50:
 		flash_col = Color(1.0, 0.55, 0.15, 0.35)
 		highlight_col = Color(1.0, 0.60, 0.25)
 		ring_scale_target = 0.90
@@ -593,7 +610,7 @@ func _play_stop_effect(stopped_sec: float) -> void:
 		shake_strength = 9.0
 		popup_pool = POPUP_TIER_050
 		popup_color = Color(1.0, 0.72, 0.35)
-	elif abs_diff_cs <= 100:     # 0.51 ~ 1.00초 차
+	elif abs_diff_cs <= 100:
 		flash_col = Color(0.85, 0.30, 0.45, 0.25)
 		highlight_col = Color(0.95, 0.50, 0.60)
 		ring_scale_target = 0.86
@@ -602,7 +619,7 @@ func _play_stop_effect(stopped_sec: float) -> void:
 		shake_strength = 4.0
 		popup_pool = POPUP_TIER_100
 		popup_color = Color(0.95, 0.65, 0.75)
-	elif abs_diff_cs <= 200:     # 1.01 ~ 2.00초 차
+	elif abs_diff_cs <= 200:
 		flash_col = Color(0.30, 0.45, 0.65, 0.28)
 		highlight_col = Color(0.55, 0.70, 0.85)
 		ring_scale_target = 0.80
@@ -611,7 +628,7 @@ func _play_stop_effect(stopped_sec: float) -> void:
 		shake_strength = 0.0
 		popup_pool = POPUP_TIER_200
 		popup_color = Color(0.65, 0.82, 1.0)
-	else:                        # 2.01초 이상 차
+	else:
 		flash_col = Color(0.08, 0.08, 0.12, 0.45)
 		highlight_col = Color(0.65, 0.65, 0.70)
 		ring_scale_target = 0.74
@@ -620,21 +637,19 @@ func _play_stop_effect(stopped_sec: float) -> void:
 		shake_strength = 0.0
 		popup_pool = POPUP_TIER_OVER
 		popup_color = Color(0.80, 0.80, 0.85)
-	
-	# 1. ColorRect 전체 화면 플래시
+
 	_trigger_screen_flash(flash_col, 0.45 if is_win else 0.32)
-	
-	# 2. 링 수축/팽창/기울기 & 라벨 연출
+
 	circular_timer.fill_color = highlight_col
 	circular_timer.queue_redraw()
 	time_label.modulate = highlight_col
 	time_label.pivot_offset = time_label.size * 0.5
 	circular_timer.pivot_offset = circular_timer.size * 0.5
-	
+
 	var tween := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	time_label.scale = Vector2(label_scale_peak, label_scale_peak)
 	tween.tween_property(time_label, "scale", Vector2.ONE, 0.28)
-	
+
 	if is_win or abs_diff_cs <= 100:
 		circular_timer.scale = Vector2(ring_scale_target, ring_scale_target)
 		circular_timer.rotation = deg_to_rad(ring_tilt_deg)
@@ -643,12 +658,10 @@ func _play_stop_effect(stopped_sec: float) -> void:
 	else:
 		tween.tween_property(circular_timer, "scale", Vector2(ring_scale_target, ring_scale_target), 0.35).set_trans(Tween.TRANS_BOUNCE)
 		tween.tween_property(circular_timer, "rotation", deg_to_rad(ring_tilt_deg), 0.35).set_trans(Tween.TRANS_BOUNCE)
-	
-	# 3. PlayArea 화면 흔들림
+
 	if shake_strength > 0.0:
 		_trigger_screen_shake(shake_strength, 0.26)
-		
-	# 4. 연속 텍스트 팝업 시작 (풀에서 재사용)
+
 	_popup_pool_texts = popup_pool.duplicate()
 	_popup_pool_texts.shuffle()
 	_popup_color = popup_color
@@ -656,7 +669,7 @@ func _play_stop_effect(stopped_sec: float) -> void:
 	_popup_cursor = 0
 	_popup_active = true
 	_popup_timer = 0.38
-	
+
 	_spawn_one_popup()
 	_spawn_one_popup()
 
@@ -665,10 +678,10 @@ func _trigger_screen_flash(flash_color: Color, duration: float) -> void:
 		return
 	if _flash_tween and _flash_tween.is_valid():
 		_flash_tween.kill()
-		
+
 	screen_flash.color = flash_color
-	screen_flash.visible = true # 이펙트 발생 시에만 표시
-	
+	screen_flash.visible = true
+
 	_flash_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_flash_tween.tween_property(screen_flash, "color:a", 0.0, duration)
 
@@ -676,7 +689,7 @@ func _trigger_screen_shake(strength: float, duration: float) -> void:
 	if _shake_tween and _shake_tween.is_valid():
 		_shake_tween.kill()
 	play_area.position = Vector2.ZERO
-	
+
 	var steps := 6
 	var step_time := duration / float(steps)
 	_shake_tween = create_tween()
@@ -692,121 +705,109 @@ func _trigger_screen_shake(strength: float, duration: float) -> void:
 func _spawn_one_popup() -> void:
 	if _popup_pool_texts.is_empty():
 		return
-		
+
 	var lbl := _acquire_popup_label()
 	if lbl == null:
 		return
-		
+
 	var screen_size := size
 	if screen_size.x <= 0.0 or screen_size.y <= 0.0:
 		screen_size = get_viewport_rect().size
-		
+
 	lbl.text = _popup_pool_texts[_popup_cursor % _popup_pool_texts.size()]
 	var is_left := (_popup_cursor % 2) == 0
 	_popup_cursor += 1
 	if _popup_cursor % _popup_pool_texts.size() == 0:
 		_popup_pool_texts.shuffle()
-		
-	# 이전보다 살짝 키운 글자 크기
+
 	var font_sz := randi_range(40, 50) if _popup_is_win else randi_range(34, 44)
 	lbl.add_theme_font_size_override("font_size", font_sz)
 	lbl.add_theme_color_override("font_color", _popup_color)
-	
+
 	lbl.reset_size()
 	lbl.pivot_offset = lbl.size * 0.5
-	
-	# 좌/우 영역 교대 배치
+
 	var min_x := screen_size.x * 0.05 if is_left else screen_size.x * 0.66
 	var max_x := (screen_size.x * 0.34 - lbl.size.x) if is_left else (screen_size.x * 0.95 - lbl.size.x)
 	if max_x < min_x:
 		max_x = min_x + 10.0
-		
+
 	var start_x := randf_range(min_x, max_x)
 	var start_y := screen_size.y + 30.0
 	lbl.position = Vector2(start_x, start_y)
-	
+
 	var peak_y := screen_size.y * randf_range(0.18, 0.52)
 	var drift_x := randf_range(-60.0, 60.0)
 	var end_x := clampf(start_x + drift_x, 16.0, screen_size.x - lbl.size.x - 16.0)
 	var end_y := screen_size.y + 100.0
-	
-	# 정점(Apex)에서는 수평 기준 ±20도 이내로 정렬
+
 	var apex_deg := randf_range(-20.0, 20.0)
 	var spin_dir := 1.0 if randf() > 0.5 else -1.0
 	var start_rot := deg_to_rad(apex_deg - spin_dir * randf_range(25.0, 50.0))
 	var mid_rot := deg_to_rad(apex_deg)
 	var end_rot := deg_to_rad(apex_deg + spin_dir * randf_range(70.0, 140.0))
-	
+
 	lbl.rotation = start_rot
 	lbl.scale = Vector2(0.5, 0.5)
-	
-	# 아주 조금 더 느리게 조정된 템포
+
 	var up_dur := randf_range(0.62, 0.78)
 	var hang_dur := 0.42
 	var down_dur := randf_range(0.72, 0.92)
-	
+
 	var tw := create_tween()
 	lbl.set_meta("tween", tw)
-	
-	# 1단계: 바닥에서 정점까지 솟구침
+
 	tw.set_parallel(true)
 	tw.tween_property(lbl, "position:y", peak_y, up_dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(lbl, "position:x", lerpf(start_x, end_x, 0.48), up_dur).set_trans(Tween.TRANS_LINEAR)
 	tw.tween_property(lbl, "rotation", mid_rot, up_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(lbl, "scale", Vector2.ONE, up_dur * 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	
-	# 2단계: 정점에서 잠깐 머무름
+
 	tw.chain().tween_interval(hang_dur)
-	
-	# 3단계: 회전하며 바닥으로 꽂히고 풀로 반환
+
 	tw.chain().set_parallel(true)
 	tw.tween_property(lbl, "position:y", end_y, down_dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(lbl, "position:x", end_x, down_dur).set_trans(Tween.TRANS_LINEAR)
 	tw.tween_property(lbl, "rotation", end_rot, down_dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(lbl, "scale", Vector2(0.85, 0.85), down_dur)
 	tw.tween_property(lbl, "modulate:a", 0.0, down_dur * 0.40).set_delay(down_dur * 0.60)
-	
+
 	tw.chain().tween_callback(func() -> void:
 		_release_popup_label(lbl)
 	)
 
 func _slide_to_final_result() -> void:
 	_t_to_result = Time.get_ticks_usec()
-	var won_any: bool = (roundi(record_1 * 100.0) == TARGET_CS) or (roundi(record_2 * 100.0) == TARGET_CS)
-	StatsStore.record_session({
-		"is_hard": GameData.is_hard_mode,
-		"target": TARGET_TIME,
-		"rec1": record_1,
-		"rec2": record_2,
-		"enter_to_s1": maxf(0.0, (_t_start_1 - _t_scene_enter) / 1_000_000.0),
-		"s1_to_s2": maxf(0.0, (_t_start_2 - _t_stop_1) / 1_000_000.0),
-		"s2_to_result": maxf(0.0, (_t_to_result - _t_stop_2) / 1_000_000.0),
-		"won": won_any
-	})
+	_session_recorded = false
+	_rank_submitted = false
 	current_state = State.FINAL_RESULT
 	_popup_active = false
 	_set_buttons_interactive(true)
-	
+
 	result_label_1.text = _build_result_line(1, record_1)
 	result_label_2.text = _build_result_line(2, record_2)
-	
+	_best_record_sec = _pick_best_record()
+	btn_open_rank.disabled = false
+	_update_rank_button_text()
+
 	var screen_w := size.x
 	result_area.position.x = -screen_w
 	result_area.visible = true
-	
+
 	var tween := create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(play_area, "position:x", screen_w, 0.45)
 	tween.tween_property(result_area, "position:x", 0.0, 0.45)
-	
-	# 사용 중인 풀 라벨들도 play_area와 함께 오른쪽으로 슬라이드
+
 	for lbl in _in_use_popups:
 		if is_instance_valid(lbl):
 			tween.tween_property(lbl, "position:x", lbl.position.x + screen_w, 0.45)
-			
+
 	await tween.finished
-	
+
 	play_area.visible = false
 	_release_all_popups()
+	if not RankingNet.is_client_busy():
+		RankingNet.request_sync()
 
 func _build_result_line(attempt_num: int, rec: float) -> String:
 	var rec_cs: int = roundi(rec * 100.0)
@@ -814,7 +815,7 @@ func _build_result_line(attempt_num: int, rec: float) -> String:
 	var diff_sec: float = diff_cs / 100.0
 	var sign_str := "+" if diff_cs > 0 else ""
 	var status := _get_judgment_message(diff_cs)
-	
+
 	return "%d차 시도   |   기록: %s   (오차 %s%.2f초)   -   %s" % [
 		attempt_num,
 		_format_time(rec),
@@ -828,7 +829,7 @@ func _is_exact_win(sec_val: float) -> bool:
 
 func _get_judgment_message(diff_cs: int) -> String:
 	var abs_diff_cs: int = abs(diff_cs)
-	
+
 	if abs_diff_cs == 0:
 		return MSG_WIN.pick_random()
 	elif abs_diff_cs <= 2:
@@ -867,4 +868,169 @@ func _format_time(sec_val: float) -> String:
 	return "%02d:%02d" % [s, cs]
 
 func _on_back_pressed() -> void:
+	if not _session_recorded and current_state == State.FINAL_RESULT:
+		_commit_session_stats("")
+	if RankingNet.client_request_finished.is_connected(_on_rank_response):
+		RankingNet.client_request_finished.disconnect(_on_rank_response)
+	if RankingNet.rankings_updated.is_connected(_update_rank_button_text):
+		RankingNet.rankings_updated.disconnect(_update_rank_button_text)
 	SceneTransition.change_scene_to_file("res://com.ms.dd.sc.main/scene/mod_select.tscn")
+
+# ==============================================================================
+# 랭킹 등록 팝업 & 통계 저장(방법 A)
+# ==============================================================================
+func _init_rank_popup() -> void:
+	rank_popup.visible = false
+	rank_popup.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	btn_open_rank.pressed.connect(_open_rank_popup)
+	btn_backspace.pressed.connect(_on_backspace_pressed)
+	btn_submit.pressed.connect(_on_submit_rank)
+	btn_cancel_input.pressed.connect(func() -> void:
+		if not _waiting_rank_response:
+			rank_popup.visible = false
+	)
+	btn_close_popup.pressed.connect(func() -> void: rank_popup.visible = false)
+
+	if keypad_grid:
+		for child in keypad_grid.get_children():
+			if child is Button:
+				var digit := (child as Button).text.strip_edges()
+				if digit.length() == 1 and digit >= "0" and digit <= "9":
+					(child as Button).pressed.connect(_on_num_pressed.bind(digit))
+
+	var btn_num_0 := get_node_or_null("%BtnNum0") as Button
+	if btn_num_0 and not btn_num_0.pressed.is_connected(_on_num_pressed):
+		btn_num_0.pressed.connect(_on_num_pressed.bind("0"))
+
+	if not RankingNet.client_request_finished.is_connected(_on_rank_response):
+		RankingNet.client_request_finished.connect(_on_rank_response)
+	if not RankingNet.rankings_updated.is_connected(_update_rank_button_text):
+		RankingNet.rankings_updated.connect(_update_rank_button_text)
+
+func _pick_best_record() -> float:
+	var diff_1: int = abs(roundi(record_1 * 100.0) - TARGET_CS)
+	var diff_2: int = abs(roundi(record_2 * 100.0) - TARGET_CS)
+	return record_1 if diff_1 <= diff_2 else record_2
+
+func _update_rank_button_text() -> void:
+	if current_state != State.FINAL_RESULT or _rank_submitted:
+		return
+	var rank_num := RankingNet.predict_rank(_best_record_sec, GameData.is_hard_mode)
+	btn_open_rank.text = "랭킹 등록 (지금 하면 %d위!)" % rank_num
+
+func _open_rank_popup() -> void:
+	if _rank_submitted:
+		return
+	var diff_cs: int = roundi(_best_record_sec * 100.0) - TARGET_CS
+	var sign_str := "+" if diff_cs > 0 else ""
+	var mode_text := "하드 모드" if GameData.is_hard_mode else "일반 모드"
+
+	label_popup_title.text = "[%s] 랭킹 등록" % mode_text
+	label_best_score.text = "최고 기록: %s (오차 %s%.2f초)" % [
+		_format_time(_best_record_sec),
+		sign_str,
+		diff_cs / 100.0
+	]
+	_show_input_step()
+	rank_popup.visible = true
+
+func _show_input_step() -> void:
+	_input_student_id = ""
+	label_feedback.text = ""
+	_update_id_display()
+	step_input.visible = true
+	step_done.visible = false
+	btn_submit.disabled = false
+
+func _show_done_step(msg: String, color: Color = Color.WHITE) -> void:
+	label_done_msg.text = msg
+	label_done_msg.add_theme_color_override("font_color", color)
+	step_input.visible = false
+	step_done.visible = true
+
+func _on_num_pressed(digit: String) -> void:
+	if _waiting_rank_response or _input_student_id.length() >= 4:
+		return
+	_input_student_id += digit
+	label_feedback.text = ""
+	_update_id_display()
+
+func _on_backspace_pressed() -> void:
+	if _waiting_rank_response or _input_student_id.is_empty():
+		return
+	_input_student_id = _input_student_id.substr(0, _input_student_id.length() - 1)
+	label_feedback.text = ""
+	_update_id_display()
+
+func _update_id_display() -> void:
+	var slots: Array[String] = []
+	for i in range(4):
+		slots.append(_input_student_id[i] if i < _input_student_id.length() else "_")
+	label_id_display.text = "  ".join(slots)
+
+func _on_submit_rank() -> void:
+	if _waiting_rank_response or _rank_submitted:
+		return
+	if not RankingNet.is_valid_student_id(_input_student_id):
+		label_feedback.text = "올바른 4자리 학번을 입력해 주세요."
+		label_feedback.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
+		return
+
+	_commit_session_stats(_input_student_id)
+	_waiting_rank_response = true
+	btn_submit.disabled = true
+	label_feedback.text = "호스트에 등록 중..."
+	label_feedback.add_theme_color_override("font_color", Color(0.9, 0.9, 0.6))
+
+	RankingNet.request_submit_record(_input_student_id, _best_record_sec, GameData.is_hard_mode)
+
+func _on_rank_response(ok: bool, result: Dictionary) -> void:
+	if not _waiting_rank_response:
+		return
+	if result.has("cmd") and str(result.get("cmd", "")) != "submit":
+		return
+
+	_waiting_rank_response = false
+	_rank_submitted = true
+	btn_submit.disabled = false
+	btn_open_rank.disabled = true
+
+	if not ok:
+		btn_open_rank.text = "임시 저장 완료"
+		_show_done_step(
+			"전송 실패 — 기기에 임시 저장됨\n(%s)" % str(result.get("msg", "연결 확인 필요")),
+			Color(1.0, 0.65, 0.35)
+		)
+		return
+
+	btn_open_rank.text = "랭킹 등록 완료"
+	var status := str(result.get("status", ""))
+	match status:
+		"created":
+			_show_done_step("등록 완료! (학번: %s)" % _input_student_id, Color(0.45, 1.0, 0.55))
+		"updated":
+			_show_done_step("기록 갱신 완료! (학번: %s)" % _input_student_id, Color(1.0, 0.9, 0.35))
+		"tied":
+			_show_done_step("기존 기록과 동률이라 유지했어요.", Color(0.75, 0.85, 1.0))
+		"kept_old":
+			_show_done_step("이전 기록이 더 좋아서 유지했어요.", Color(0.75, 0.85, 1.0))
+		_:
+			_show_done_step("등록 처리 완료!", Color(0.45, 1.0, 0.55))
+
+func _commit_session_stats(student_id: String) -> void:
+	if _session_recorded:
+		return
+	_session_recorded = true
+	var won_any: bool = (roundi(record_1 * 100.0) == TARGET_CS) or (roundi(record_2 * 100.0) == TARGET_CS)
+	StatsStore.record_session({
+		"student_id": student_id,
+		"is_hard": GameData.is_hard_mode,
+		"target": TARGET_TIME,
+		"rec1": record_1,
+		"rec2": record_2,
+		"enter_to_s1": maxf(0.0, (_t_start_1 - _t_scene_enter) / 1_000_000.0),
+		"s1_to_s2": maxf(0.0, (_t_start_2 - _t_stop_1) / 1_000_000.0),
+		"s2_to_result": maxf(0.0, (_t_to_result - _t_stop_2) / 1_000_000.0),
+		"won": won_any
+	})

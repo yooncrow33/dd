@@ -63,6 +63,14 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 64
 text = "통계"
 
+[node name="BtnHost" type="Button" parent="CenterContainer/VBoxContainer" unique_id=999639841]
+custom_minimum_size = Vector2(320, 80)
+custom_maximum_size = Vector2(440, 100)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 44
+text = "host"
+
 [node name="BtnCredits" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1026054731]
 custom_minimum_size = Vector2(320, 80)
 custom_maximum_size = Vector2(440, 100)

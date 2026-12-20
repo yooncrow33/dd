@@ -1,0 +1,93 @@
+[gd_scene format=3 uid="uid://ckyxo453wle04"]
+
+[ext_resource type="Script" uid="uid://irx0qfnhic7s" path="res://com.ms.dd.sc.main/script/host_board.gd" id="1_cs2xb"]
+
+[node name="HostBoard" type="Control" unique_id=1125974552]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cs2xb")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=775992720]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=2008258717]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TopBar" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=1674430940]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="BtnBack" type="Button" parent="MarginContainer/VBoxContainer/TopBar" unique_id=731134134]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "뒤로"
+
+[node name="LabelIpInfo" type="Label" parent="MarginContainer/VBoxContainer/TopBar" unique_id=1797280263]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+
+[node name="LabelStatus" type="Label" parent="MarginContainer/VBoxContainer/TopBar" unique_id=60421829]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+
+[node name="BtnStopHost" type="Button" parent="MarginContainer/VBoxContainer/TopBar" unique_id=940938597]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "호스트중단"
+
+[node name="BtnReset" type="Button" parent="MarginContainer/VBoxContainer/TopBar" unique_id=347039126]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "기록초기화"
+
+[node name="TopRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=1387926275]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="BtnTabNormal" type="Button" parent="MarginContainer/VBoxContainer/TopRow" unique_id=399161716]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "일반랭킹"
+
+[node name="BtnTabHard" type="Button" parent="MarginContainer/VBoxContainer/TopRow" unique_id=762352935]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "하드랭크"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/VBoxContainer" unique_id=1720373952]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="RankList" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ScrollContainer" unique_id=1096138459]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ResetDialog" type="ConfirmationDialog" parent="MarginContainer" unique_id=1240887835]
+unique_name_in_owner = true
+
+[node name="StartHostDialog" type="ConfirmationDialog" parent="MarginContainer" unique_id=1933495568]
+unique_name_in_owner = true
