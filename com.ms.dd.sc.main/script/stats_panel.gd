@@ -76,6 +76,11 @@ func _pad(text: String, target_w: int, align_right: bool) -> String:
 func _on_back_pressed() -> void:
 	SceneTransition.change_scene_to_file(BACK_SCENE_PATH)
 
+
 func _on_clear_pressed() -> void:
 	StatsStore.clear_data()
 	_refresh()
+	
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventScreenDrag or event is InputEventMouseMotion:
+		print("drag: ", event)

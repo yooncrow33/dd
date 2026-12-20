@@ -32,6 +32,7 @@ grow_vertical = 2
 layout_mode = 2
 
 [node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/VBoxContainer" unique_id=1419500033]
+visibility_layer = 3
 custom_minimum_size = Vector2(600, 600)
 layout_mode = 2
 

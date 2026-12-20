@@ -21,6 +21,7 @@ grow_vertical = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=70326706]
 layout_mode = 2
+theme_override_constants/separation = 30
 
 [node name="NormalSection" type="VBoxContainer" parent="CenterContainer/VBoxContainer" unique_id=296400735]
 layout_mode = 2
@@ -114,6 +115,14 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 34
 text = "+10
 "
+
+[node name="BtnShaderTg" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1797928909]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+text = "셰이더 끄/켜기"
 
 [node name="BtnSave" type="Button" parent="CenterContainer/VBoxContainer" unique_id=832714154]
 unique_name_in_owner = true

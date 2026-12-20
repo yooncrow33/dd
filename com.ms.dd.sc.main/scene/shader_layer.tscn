@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://23o0sslmv7rn"]
 
+[ext_resource type="Script" uid="uid://r30grkdft2e4" path="res://com.ms.dd.sc.main/script/shader_layer.gd" id="1_i118o"]
 [ext_resource type="Shader" uid="uid://bdbostnh2j02n" path="res://crt.gdshader" id="1_ultuy"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ejxhb"]
@@ -31,7 +32,8 @@ shader_parameter/saturation = 1.08
 shader_parameter/gamma = 1.0
 shader_parameter/color_tint = Color(1, 0.99, 0.96, 1)
 
-[node name="CanvasLayer" type="CanvasLayer" unique_id=444439526]
+[node name="ShaderLayer" type="CanvasLayer" unique_id=444439526]
+script = ExtResource("1_i118o")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1693694153]
 material = SubResource("ShaderMaterial_ejxhb")

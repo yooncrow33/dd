@@ -8,6 +8,7 @@ extends Control
 
 @onready var btn_save: Button = %BtnSave
 @onready var btn_cancel: Button = %BtnCancel
+@onready var btn_shader_toggle: Button = %BtnShaderTg
 
 var temp_normal: int = 0
 var temp_hard: int = 0
@@ -37,6 +38,7 @@ func _ready() -> void:
 	%BtnHardAdd10.pressed.connect(func(): _change_hard(10))
 	%BtnHardAdd100.pressed.connect(func(): _change_hard(100))
 	
+	btn_shader_toggle.pressed.connect(_on_shader_toggle_pressed)
 	btn_save.pressed.connect(_on_save_pressed)
 	btn_cancel.pressed.connect(_on_cancel_pressed)
 	
@@ -99,6 +101,9 @@ func _on_save_pressed() -> void:
 	
 func _on_cancel_pressed() -> void:
 	exit()
+	
+func _on_shader_toggle_pressed() -> void:
+	ShaderLayer.toggle_crt()
 	
 func exit() -> void:
 	SceneTransition.change_scene_to_file("res://com.ms.dd.sc.main/scene/dev_menu.tscn")
