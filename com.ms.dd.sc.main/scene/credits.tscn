@@ -41,7 +41,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_bottom = -61.0
+offset_bottom = -77.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -51,7 +51,6 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 bbcode_enabled = true
 text = "
-
 
 [center]
 [b][font_size=32]CREDITS[/font_size][/b]
@@ -73,10 +72,10 @@ yooncrow33
 
 
 ----------------------------------------
-[b][font_size=24]LICENSES[/font_size][/b]
+[b][font_size=24]LICENSES & NOTICES[/font_size][/b]
 
 [b]Software License (MIT)[/b]
-Copyright (c) 2026 MichinSoft™ 
+Copyright (c) 2026 MichinSoft™
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -96,8 +95,29 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-[/center]
 
+This build also incorporates third-party libraries bundled with Godot Engine (including FreeType, HarfBuzz, ENet, Mbed TLS, and others). Full third-party license notices are maintained by the Godot Engine project.
+
+
+[b]Font — JetBrains Mono (SIL Open Font License 1.1)[/b]
+Copyright (c) JetBrains s.r.o. (https://www.jetbrains.com)
+
+This font software is licensed under the SIL Open Font License, Version 1.1.
+No font software may be sold by itself. Full license text is available at:
+https://openfontlicense.org
+
+
+[b]Trademarks & Disclaimer[/b]
+\"MichinSoft\" and related marks are associated with yooncrow33.
+Godot Engine and its logo are trademarks of the Godot Engine project.
+JetBrains Mono is a trademark of JetBrains s.r.o.
+
+This software is provided as an open-source project without express or implied guarantees regarding availability, performance, or fitness for a particular purpose.
+
+
+----------------------------------------
+[font_size=14]© 2026 MichinSoft™. Open Source under the MIT License.[/font_size]
+[/center]
 
 "
 horizontal_alignment = 1

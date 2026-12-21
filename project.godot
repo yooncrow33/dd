@@ -34,7 +34,6 @@ window/main_scene="uid://cj5eapackn6u4"
 [input_devices]
 
 pointing/android/disable_scroll_deadzone=true
-pointing/emulate_touch_from_mouse=true
 
 [physics]
 

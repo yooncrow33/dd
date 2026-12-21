@@ -3,8 +3,8 @@ extends CanvasLayer
 # ==========================================
 # 1. 튜닝용 상수 (이 값들만 바꾸면 나머지는 자동 계산됨)
 # ==========================================
-const COVER_DURATION: float = 0.4      # 화면을 덮는 기본 시간(초)
-const REVEAL_DURATION: float = 0.4     # 화면이 걷히는 기본 시간(초)
+const COVER_DURATION: float = 0.3     # 화면을 덮는 기본 시간(초)
+const REVEAL_DURATION: float = 0.3     # 화면이 걷히는 기본 시간(초)
 const SPEED_SCALE: float = 1.0         # 전체 속도 배율 (2.0 = 2배 빠름, 0.5 = 2배 느림)
 const SLANT_RATIO: float = 0.25        # 평행사변형 기울기 비율 (0.0 = 직사각형, 클수록 왼쪽 위가 더 뾰족함)
 const CURTAIN_COLOR: Color = Color.BLACK
@@ -58,7 +58,6 @@ var parallelogram_points: PackedVector2Array:
 var curtain: Polygon2D
 var _tween: Tween
 var _is_transitioning: bool = false
-signal _transition_finished
 
 func _ready() -> void:
 	layer = 100
@@ -73,9 +72,9 @@ func _ready() -> void:
 	add_child(curtain)
 
 func change_scene_to_file(target_path: String) -> void:
-	# 이미 전환 애니메이션이 진행 중이면 완전히 끝날 때까지 대기
+	# 이미 전환 애니메이션이 진행 중이면 중복 호출 무시 (더블링 방지)
 	if _is_transitioning:
-		await _transition_finished
+		return
 		
 	_is_transitioning = true
 	await _cover_screen()
@@ -83,12 +82,11 @@ func change_scene_to_file(target_path: String) -> void:
 	await get_tree().process_frame # 새 씬이 트리에 안정적으로 올라올 때까지 1프레임 대기
 	await _reveal_screen()
 	_is_transitioning = false
-	_transition_finished.emit()
 
 func change_scene_to_packed(packed_scene: PackedScene) -> void:
-	# 이미 전환 애니메이션이 진행 중이면 완전히 끝날 때까지 대기
+	# 이미 전환 애니메이션이 진행 중이면 중복 호출 무시 (더블링 방지)
 	if _is_transitioning:
-		await _transition_finished
+		return
 		
 	_is_transitioning = true
 	await _cover_screen()
@@ -96,7 +94,6 @@ func change_scene_to_packed(packed_scene: PackedScene) -> void:
 	await get_tree().process_frame
 	await _reveal_screen()
 	_is_transitioning = false
-	_transition_finished.emit()
 
 func _cover_screen() -> void:
 	if _tween and _tween.is_running():
@@ -118,4 +115,4 @@ func _reveal_screen() -> void:
 	_tween.tween_property(curtain, "position:x", end_x, actual_reveal_duration)
 	await _tween.finished
 	
-	curtain.visible = false 
+	curtain.visible = false

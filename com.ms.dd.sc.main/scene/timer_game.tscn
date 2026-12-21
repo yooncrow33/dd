@@ -162,6 +162,7 @@ text = "나가기"
 
 [node name="RankPopup" type="ColorRect" parent="." unique_id=914395816]
 unique_name_in_owner = true
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -196,11 +197,13 @@ theme_override_constants/separation = 16
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
 
 [node name="LabelBestScore" type="Label" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1945236255]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
 
 [node name="StepInput" type="VBoxContainer" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=283304581]
 unique_name_in_owner = true
@@ -319,6 +322,7 @@ size_flags_horizontal = 4
 
 [node name="BtnBackspace" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput/ActionRow" unique_id=1854907018]
 unique_name_in_owner = true
+visible = false
 custom_minimum_size = Vector2(90, 70)
 layout_mode = 2
 theme_override_font_sizes/font_size = 34

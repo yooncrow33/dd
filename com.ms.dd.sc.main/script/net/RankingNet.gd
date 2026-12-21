@@ -37,6 +37,8 @@ var _client_req_sent: bool = false
 
 func _ready() -> void:
 	_load_client_state()
+	if FileAccess.file_exists(HOST_SAVE_PATH):
+		_load_host_data()
 
 func _process(_delta: float) -> void:
 	if is_hosting and _server != null:
@@ -47,16 +49,15 @@ func _process(_delta: float) -> void:
 # ==============================================================================
 # 1. 학번 검증 함수 (추후 학년/반/번호 규칙은 여기만 수정)
 # ==============================================================================
-func is_valid_student_id(id: String) -> bool:
-	if id.length() != 4:
-		return false
-	for ch in id:
-		if ch < "0" or ch > "9":
-			return false
-	# TODO: 말도 안 되는 학번 필터링 규칙 추가 (예: 0000 차단 등)
-	if id == "0000":
-		return false
-	return true
+const STUDENT_ID_PATTERN := r"^(?:1(?:5(?:0[1-9]|1\d|2[0-5])|[12678](?:0[1-9]|1\d|2[0-6])|[34](?:0[1-9]|1\d|2[0-7]))|2(?:[268](?:0[1-9]|1\d|2[0-7])|[134579](?:0[1-9]|1\d|2[0-8]))|3(?:5(?:0[1-9]|1\d|2[0-7])|[1-478](?:0[1-9]|1\d|2[0-8])|6(?:0[1-9]|[12]\d)))$"
+
+var _student_id_regex: RegEx = null
+
+func is_valid_student_id(student_id: String) -> bool:
+	if _student_id_regex == null:
+		_student_id_regex = RegEx.new()
+		_student_id_regex.compile(STUDENT_ID_PATTERN)
+	return _student_id_regex.search(student_id) != null
 
 # ==============================================================================
 # 2. 호스트 모드 (서버 시작/중지/초기화)
@@ -94,8 +95,10 @@ func reset_all_rankings() -> void:
 	normal_records.clear()
 	hard_records.clear()
 	changelog.clear()
-	version += 1 # 기존 클라이언트보다 커지든 작아지든 reset 감지용으로 새 full 동기화 유도
+	version += 1
+	client_version = version # 추가
 	_save_host_data()
+	_save_client_state() # 추가
 	rankings_updated.emit()
 
 func get_local_ipv4_list() -> Array[String]:
@@ -313,6 +316,7 @@ func _apply_record(mode: String, sid: String, sec_val: float, diff_cs: int, ts: 
 		if changelog.size() > MAX_CHANGELOG:
 			changelog.pop_front()
 		_save_host_data()
+		_save_client_state() # 추가: 호스트 자신도 최신 랭킹을 로컬에 저장
 		rankings_updated.emit()
 
 	return {
@@ -344,10 +348,24 @@ func _process_client() -> void:
 	if st == StreamPeerTCP.STATUS_CONNECTED:
 		if not _client_req_sent:
 			var out := (JSON.stringify(_client_payload) + "\n").to_utf8_buffer()
-			_client_peer.put_data(out)
+			var err := _client_peer.put_data(out)
+			if err != OK:
+				if _client_payload.get("cmd") == "submit":
+					_enqueue_pending(_client_payload)
+				_finish_client(false, {"error": "send_fail", "msg": "전송 중 연결이 끊어졌습니다."})
+				return
 			_client_req_sent = true
+			return # 전송한 프레임에는 바로 읽지 않고 다음 프레임에서 응답 확인
+
+		_client_peer.poll()
+		if _client_peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
+			_finish_client(false, {"error": "closed"})
+			return
 
 		var avail := _client_peer.get_available_bytes()
+		if avail < 0:
+			_finish_client(false, {"error": "closed"})
+			return
 		if avail > 0:
 			_client_buf += _client_peer.get_utf8_string(avail)
 			var nl_idx := _client_buf.find("\n")
@@ -456,6 +474,8 @@ func _save_host_data() -> void:
 		"changelog": changelog
 	}
 	f.store_string(JSON.stringify(data))
+	f.flush()
+	f.close()
 
 func _load_host_data() -> void:
 	if not FileAccess.file_exists(HOST_SAVE_PATH):
@@ -487,6 +507,8 @@ func _save_client_state() -> void:
 		"pending_queue": pending_queue
 	}
 	f.store_string(JSON.stringify(data))
+	f.flush()
+	f.close()
 
 func _load_client_state() -> void:
 	if not FileAccess.file_exists(CLIENT_SAVE_PATH):
