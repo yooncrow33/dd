@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cfo853g842t6e" path="res://com.ms.dd.sc.main/script/timer_game.gd" id="1_sw1q6"]
 [ext_resource type="Script" uid="uid://binbrqvxydljd" path="res://com.ms.dd.sc.main/script/CircularTimer.gd" id="2_yboap"]
+[ext_resource type="FontFile" uid="uid://br2vlydqdds7g" path="res://HadaMono-Bold.ttf" id="3_nde8l"]
 
 [node name="TimerGame" type="Control" unique_id=1008966281]
 layout_mode = 3
@@ -160,6 +161,89 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "나가기"
 
+[node name="PrizeArea" type="Control" parent="." unique_id=805250396]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="PrizeArea" unique_id=590025767]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.012617188, 0.012617188, 0.012617188, 0.492)
+
+[node name="RootVbox" type="VBoxContainer" parent="PrizeArea" unique_id=1310775187]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 50
+
+[node name="Control" type="Control" parent="PrizeArea/RootVbox" unique_id=1768670224]
+layout_mode = 2
+
+[node name="HeaderLabel" type="Label" parent="PrizeArea/RootVbox" unique_id=1017699852]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_nde8l")
+theme_override_font_sizes/font_size = 34
+text = "축하합니다! 상품을 선택하십시오!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PreviewPanel" type="PanelContainer" parent="PrizeArea/RootVbox" unique_id=1312627002]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PreviewHBox" type="HBoxContainer" parent="PrizeArea/RootVbox/PreviewPanel" unique_id=103003947]
+layout_mode = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="PreviewImage" type="TextureRect" parent="PrizeArea/RootVbox/PreviewPanel/PreviewHBox" unique_id=1282249225]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 280)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PreviewName" type="Label" parent="PrizeArea/RootVbox/PreviewPanel/PreviewHBox" unique_id=68716385]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PreviewDesc" type="Label" parent="PrizeArea/RootVbox/PreviewPanel/PreviewHBox" unique_id=1261072534]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PreviewQty" type="Label" parent="PrizeArea/RootVbox/PreviewPanel/PreviewHBox" unique_id=438036325]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PrizeRow" type="HBoxContainer" parent="PrizeArea/RootVbox" unique_id=417996679]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="BtnConfirmPrize" type="Button" parent="PrizeArea/RootVbox" unique_id=458599738]
+custom_minimum_size = Vector2(320, 72)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+text = "확정"
+
 [node name="RankPopup" type="ColorRect" parent="." unique_id=914395816]
 unique_name_in_owner = true
 visible = false
@@ -207,7 +291,6 @@ theme_override_font_sizes/font_size = 32
 
 [node name="StepInput" type="VBoxContainer" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=283304581]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/separation = 20
@@ -322,11 +405,10 @@ size_flags_horizontal = 4
 
 [node name="BtnBackspace" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput/ActionRow" unique_id=1854907018]
 unique_name_in_owner = true
-visible = false
 custom_minimum_size = Vector2(90, 70)
 layout_mode = 2
 theme_override_font_sizes/font_size = 34
-text = "←"
+text = "<"
 
 [node name="BtnSubmit" type="Button" parent="RankPopup/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StepInput/ActionRow" unique_id=160568320]
 unique_name_in_owner = true

@@ -15,6 +15,15 @@ class_name CircularTimer
 @export var color_shift_start: float = 2.0
 @export var color_shift_end: float = 8.5
 
+# 리퀴드 글래스 배경 설정
+@export var enable_liquid_bg: bool = true
+@export var liquid_padding: float = 14.0 # 링 바깥쪽보다 얼마나 더 크게 만들지(px)
+@export var liquid_blur: float = 1.6
+@export var liquid_refract: float = 0.026
+@export var liquid_wobble_speed: float = 1.5
+@export var liquid_wobble_amount: float = 0.004
+@export var liquid_tint: Color = Color(0.14, 0.2, 0.28, 0.28)
+
 var elapsed_sec: float = 0.0
 var hide_progress: bool = false # 하드 모드 마지막 3초 숨김용
 
@@ -25,12 +34,94 @@ var _click_pos: Vector2 = Vector2.ZERO
 var _has_click_pos: bool = false
 var _sparks: Array[Dictionary] = []
 
+# 내부 리퀴드 배경 노드
+var _liquid_rect: ColorRect
+var _liquid_mat: ShaderMaterial
+
 const START_DURATION := 0.65
 const STOP_DURATION := 0.60
 
+const LIQUID_SHADER_CODE := """
+shader_type canvas_item;
+
+uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap;
+uniform float blur_amount : hint_range(0.0, 4.0) = 1.6;
+uniform float refract_strength : hint_range(0.0, 0.08) = 0.026;
+uniform float wobble_speed : hint_range(0.0, 5.0) = 1.5;
+uniform float wobble_amount : hint_range(0.0, 0.02) = 0.004;
+uniform vec4 tint_color : source_color = vec4(0.14, 0.2, 0.28, 0.28);
+
+void fragment() {
+	vec2 centered = UV - vec2(0.5);
+	float dist = length(centered);
+
+	float alpha = 1.0 - smoothstep(0.49, 0.50, dist);
+	if (alpha <= 0.0) {
+		discard;
+	}
+
+	vec2 dir = (dist > 0.0001) ? normalize(centered) : vec2(0.0);
+	float wave = sin(centered.x * 18.0 + TIME * wobble_speed)
+	           * cos(centered.y * 18.0 - TIME * wobble_speed * 0.8);
+	float edge_factor = pow(dist * 2.0, 2.0);
+	vec2 offset = dir * (edge_factor * refract_strength + wave * wobble_amount);
+
+	float r = textureLod(screen_texture, SCREEN_UV - offset * 1.1, blur_amount).r;
+	float g = textureLod(screen_texture, SCREEN_UV - offset,       blur_amount).g;
+	float b = textureLod(screen_texture, SCREEN_UV - offset * 0.9, blur_amount).b;
+	vec3 col = mix(vec3(r, g, b), tint_color.rgb, tint_color.a);
+
+	float rim = smoothstep(0.41, 0.49, dist) * 0.22;
+	float spec = smoothstep(0.55, 0.0, length(UV - vec2(0.32, 0.28))) * 0.12;
+	col += vec3(rim + spec);
+
+	COLOR = vec4(col, alpha);
+}
+"""
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_setup_liquid_bg()
 	set_process(false)
+
+func _setup_liquid_bg() -> void:
+	if _liquid_rect != null:
+		return
+	
+	var shader := Shader.new()
+	shader.code = LIQUID_SHADER_CODE
+	
+	_liquid_mat = ShaderMaterial.new()
+	_liquid_mat.shader = shader
+	_liquid_mat.set_shader_parameter("blur_amount", liquid_blur)
+	_liquid_mat.set_shader_parameter("refract_strength", liquid_refract)
+	_liquid_mat.set_shader_parameter("wobble_speed", liquid_wobble_speed)
+	_liquid_mat.set_shader_parameter("wobble_amount", liquid_wobble_amount)
+	_liquid_mat.set_shader_parameter("tint_color", liquid_tint)
+	
+	_liquid_rect = ColorRect.new()
+	_liquid_rect.name = "LiquidGlassBG"
+	_liquid_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_liquid_rect.show_behind_parent = true
+	_liquid_rect.material = _liquid_mat
+	_liquid_rect.visible = enable_liquid_bg
+	add_child(_liquid_rect)
+	
+	_update_liquid_rect(ring_radius, ring_width)
+
+func _update_liquid_rect(current_radius: float, current_width: float) -> void:
+	if _liquid_rect == null:
+		return
+	_liquid_rect.visible = enable_liquid_bg
+	if not enable_liquid_bg:
+		return
+	
+	var outer_r := current_radius + (current_width * 0.5) + liquid_padding
+	var diameter := outer_r * 2.0
+	var center := size * 0.5
+	
+	_liquid_rect.size = Vector2(diameter, diameter)
+	_liquid_rect.position = center - Vector2(outer_r, outer_r)
 
 func set_time(sec: float, is_hidden: bool = false) -> void:
 	elapsed_sec = maxf(sec, 0.0)
@@ -140,6 +231,9 @@ func _draw() -> void:
 	
 	var current_radius := ring_radius + start_radius_offset + (stop_punch * 22.0)
 	var current_width := ring_width + (start_flash * 10.0) + (stop_punch * 16.0)
+	
+	# 0. 리퀴드 글래스 배경 크기/위치 동기화
+	_update_liquid_rect(current_radius, current_width)
 	
 	# 1. 배경 트랙 원
 	draw_arc(center, current_radius, 0.0, TAU, 96, bg_color, current_width, true)

@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://ba4uk2afvy326" path="res://com.ms.dd.sc.main/script/mod_select.gd" id="1_3ypd2"]
 [ext_resource type="Texture2D" uid="uid://c6obvmf0vdgq3" path="res://ddIconNeT.svg" id="2_t3mpe"]
+[ext_resource type="FontFile" uid="uid://br2vlydqdds7g" path="res://HadaMono-Bold.ttf" id="3_ylrxc"]
+[ext_resource type="FontFile" uid="uid://xlm7imvfkrsw" path="res://HadaMono-Regular.ttf" id="4_kk714"]
 
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_t3mpe"]
 color = Color(0, 0, 0, 0)
@@ -32,6 +34,9 @@ bg_color = Color(0.8, 0.13333334, 0.13333334, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xvgqk"]
 bg_color = Color(0.6745098, 0.10980392, 0.11372549, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ib2gm"]
+bg_color = Color(0.60038817, 0.60038817, 0.60038817, 1)
 
 [node name="ModSelect" type="Control" unique_id=1059302161]
 layout_mode = 3
@@ -106,6 +111,7 @@ theme_override_constants/separation = 40
 [node name="BtnNormal" type="Button" parent="CenterContainer/VBoxContainer/VBoxModeSelect/HBoxContainer" unique_id=808035272]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
+theme_override_fonts/font = ExtResource("3_ylrxc")
 theme_override_font_sizes/font_size = 45
 theme_override_styles/normal = SubResource("StyleBoxFlat_ylrxc")
 text = "중급"
@@ -114,6 +120,7 @@ text = "중급"
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(16.638432, 16.638432, 16.638432, 1)
+theme_override_fonts/font = ExtResource("3_ylrxc")
 theme_override_font_sizes/font_size = 45
 theme_override_styles/normal = SubResource("StyleBoxFlat_t3mpe")
 theme_override_styles/normal_mirrored = SubResource("StyleBoxFlat_1mwki")
@@ -127,30 +134,38 @@ size_flags_horizontal = 4
 
 [node name="BtnRankNormal" type="Button" parent="CenterContainer/VBoxContainer/VBoxModeSelect/RankingToolBar" unique_id=324635065]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(100, 40)
+custom_minimum_size = Vector2(110, 40)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_fonts/font = ExtResource("4_kk714")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_ib2gm")
 text = "일반 랭크"
 
 [node name="BtnRankHard" type="Button" parent="CenterContainer/VBoxContainer/VBoxModeSelect/RankingToolBar" unique_id=1893343054]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(100, 40)
+custom_minimum_size = Vector2(110, 40)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_fonts/font = ExtResource("4_kk714")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_ib2gm")
 text = "하드 랭크"
 
 [node name="BtnRefreshRank" type="Button" parent="CenterContainer/VBoxContainer/VBoxModeSelect/RankingToolBar" unique_id=383587483]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(100, 40)
+custom_minimum_size = Vector2(110, 40)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_fonts/font = ExtResource("4_kk714")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_ib2gm")
 text = "새로고침"
 
 [node name="BtnNetSetting" type="Button" parent="CenterContainer/VBoxContainer/VBoxModeSelect/RankingToolBar" unique_id=483170853]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(100, 40)
+custom_minimum_size = Vector2(110, 40)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_fonts/font = ExtResource("4_kk714")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_ib2gm")
 text = "NetSet"
 
 [node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/VBoxContainer/VBoxModeSelect" unique_id=2059641823]

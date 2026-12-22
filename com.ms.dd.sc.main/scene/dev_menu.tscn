@@ -32,7 +32,6 @@ layout_mode = 2
 alignment = 1
 
 [node name="Label" type="Label" parent="CenterContainer/VBoxContainer" unique_id=530768056]
-custom_minimum_size = Vector2(640, 160)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.012617188, 0.012617188, 0.012617188, 1)
 theme_override_font_sizes/font_size = 64
@@ -70,6 +69,15 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 44
 text = "host"
+
+[node name="BtnPr" type="Button" parent="CenterContainer/VBoxContainer" unique_id=902256314]
+custom_minimum_size = Vector2(320, 80)
+custom_maximum_size = Vector2(440, 100)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 44
+text = "상품 어쩌구
+"
 
 [node name="BtnCredits" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1026054731]
 custom_minimum_size = Vector2(320, 80)

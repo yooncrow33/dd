@@ -1,8 +1,10 @@
 extends Control
 
 const HOST_BOARD_SCENE := "res://com.ms.dd.sc.main/scene/host_board.tscn"
+const AUTO_REFRESH_INTERVAL := 60.0
 
 var _showing_hard: bool = false
+var _auto_refresh_timer: Timer
 
 @onready var btn_rank_normal: Button = %BtnRankNormal
 @onready var btn_rank_hard: Button = %BtnRankHard
@@ -16,6 +18,8 @@ var _showing_hard: bool = false
 @onready var btn_save_ping: Button = %BtnSavePing
 @onready var btn_close_net: Button = %BtnCloseNet
 @onready var btn_go_host: Button = %BtnGoHost
+
+const RANK_FONT: Font = preload("res://HadaMono-Bold.ttf")
 
 func _ready() -> void:
 	$CenterContainer/VBoxContainer/VBoxModeSelect/HBoxContainer/BtnNormal.pressed.connect(_on_mode_selected.bind(false))
@@ -38,8 +42,22 @@ func _ready() -> void:
 	if not RankingNet.client_request_finished.is_connected(_on_net_response):
 		RankingNet.client_request_finished.connect(_on_net_response)
 
+	_setup_auto_refresh_timer()
 	_switch_rank_tab(false)
 	_try_auto_sync()
+
+func _setup_auto_refresh_timer() -> void:
+	_auto_refresh_timer = Timer.new()
+	_auto_refresh_timer.wait_time = AUTO_REFRESH_INTERVAL
+	_auto_refresh_timer.one_shot = false
+	_auto_refresh_timer.autostart = true
+	_auto_refresh_timer.timeout.connect(_on_auto_refresh_timeout)
+	add_child(_auto_refresh_timer)
+
+func _on_auto_refresh_timeout() -> void:
+	_refresh_rank_list()
+	if not RankingNet.is_hosting:
+		_try_auto_sync()
 
 func _try_auto_sync() -> void:
 	if not RankingNet.host_ip.is_empty() and not RankingNet.is_client_busy():
@@ -62,6 +80,8 @@ func _on_refresh_pressed() -> void:
 		return
 	btn_refresh_rank.disabled = true
 	btn_refresh_rank.text = "갱신 중..."
+	if _auto_refresh_timer:
+		_auto_refresh_timer.start()
 	if not RankingNet.pending_queue.is_empty():
 		RankingNet.retry_pending_one()
 	else:
@@ -76,6 +96,7 @@ func _refresh_rank_list() -> void:
 		var empty_lbl := Label.new()
 		empty_lbl.text = "아직 등록된 기록이 없습니다."
 		empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		empty_lbl.add_theme_font_override("font", RANK_FONT)
 		empty_lbl.add_theme_color_override("font_color", Color.BLACK)
 		empty_lbl.add_theme_font_size_override("font_size", 32)
 		mod_rank_list.add_child(empty_lbl)
@@ -86,12 +107,17 @@ func _refresh_rank_list() -> void:
 		var lbl := Label.new()
 		var diff_sec := float(item["diff_cs"]) / 100.0
 		var rel_time := RankingNet.format_relative_time(int(item["ts"]))
-		lbl.text = "%d위  %s - 오차 %.2f초 / %s" % [
-			rank,
-			str(item["id"]),
+		
+		var rank_str := "%3d위" % rank
+		var id_str := _pad_right(str(item["id"]), 4) # 닉네임 최대 폭에 맞게 조절
+		
+		lbl.text = "%s  %s - 오차 %5.2f초 / %s" % [
+			rank_str,
+			id_str,
 			diff_sec,
 			rel_time
 		]
+		lbl.add_theme_font_override("font", RANK_FONT)
 		lbl.add_theme_color_override("font_color", Color.BLACK)
 		lbl.add_theme_font_size_override("font_size", 32)
 		mod_rank_list.add_child(lbl)
@@ -135,6 +161,8 @@ func _on_net_response(ok: bool, result: Dictionary) -> void:
 		btn_refresh_rank.text = "새로고침"
 
 func _disconnect_signals() -> void:
+	if _auto_refresh_timer:
+		_auto_refresh_timer.stop()
 	if RankingNet.rankings_updated.is_connected(_refresh_rank_list):
 		RankingNet.rankings_updated.disconnect(_refresh_rank_list)
 	if RankingNet.client_request_finished.is_connected(_on_net_response):
@@ -152,3 +180,25 @@ func _on_go_host_pressed() -> void:
 func _on_dev_back_pressed() -> void:
 	_disconnect_signals()
 	SceneTransition.change_scene_to_file("res://com.ms.dd.sc.main/scene/dev_menu.tscn")
+	
+# 표시 너비 계산 (한글/전각 문자 2칸, 영문/숫자/기호 1칸)
+func _get_display_width(text: String) -> int:
+	var w := 0
+	for i in text.length():
+		var code := text.unicode_at(i)
+		# 한글 자모, 완성형 한글, 전각 문자 대역
+		if (code >= 0x1100 and code <= 0x11FF) \
+			or (code >= 0x3130 and code <= 0x318F) \
+			or (code >= 0xAC00 and code <= 0xD7AF) \
+			or (code >= 0xFF00 and code <= 0xFFEF):
+			w += 2
+		else:
+			w += 1
+	return w
+
+# 원하는 표시 너비(target_width)만큼 오른쪽에 공백 채우기
+func _pad_right(text: String, target_width: int) -> String:
+	var pad := target_width - _get_display_width(text)
+	if pad > 0:
+		return text + " ".repeat(pad)
+	return text
