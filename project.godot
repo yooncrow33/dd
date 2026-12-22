@@ -19,7 +19,6 @@ run/max_fps=60
 
 RankingNet="*uid://bixnwcbxpxnat"
 ShaderLayer="*uid://23o0sslmv7rn"
-Gm="uid://dxd820w78s121"
 GameData="*uid://5aebx1ylwwcq"
 SceneTransition="*uid://cmxvo7hy72v1k"
 GameConfig="*uid://sbjeg6tg3oww"

@@ -7,6 +7,7 @@ func _ready() -> void:
 	$CenterContainer/VBoxContainer/BtnCredits.pressed.connect(_on_credits_pressed)
 	$CenterContainer/VBoxContainer/BtnStats.pressed.connect(_on_stats_pressed)
 	$CenterContainer/VBoxContainer/BtnHost.pressed.connect(_on_host_pressed)
+	$CenterContainer/VBoxContainer/BtnPr.pressed.connect(_on_pr_pressed)
 	
 	
 func _on_content_pressed() -> void:
@@ -26,3 +27,6 @@ func _on_stats_pressed() -> void:
 
 func _on_host_pressed() -> void:
 	SceneTransition.change_scene_to_file("res://com.ms.dd.sc.main/scene/host_board.tscn")
+
+func _on_pr_pressed() -> void:
+	SceneTransition.change_scene_to_file("res://com.ms.dd.sc.main/scene/prize_admin.tscn")

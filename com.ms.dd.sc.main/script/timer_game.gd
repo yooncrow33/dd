@@ -14,7 +14,8 @@ enum State {
 	READY_2,
 	RUNNING_2,
 	RESULT_2,
-	FINAL_RESULT
+	FINAL_RESULT,
+	PRIZE_VIEW
 }
 
 var current_state: State = State.READY_1
@@ -50,8 +51,25 @@ var _session_recorded: bool = false
 var _waiting_rank_response: bool = false
 var _rank_submitted: bool = false
 
+# 상품 선택 화면 제어 변수
+var _selected_prize_id: String = ""
+var _waiting_prize_claim: bool = false
+var _prize_celebrating: bool = false
+var _can_exit_after_prize: bool = false
+var _prize_fx_token: int = 0
+var _prize_card_buttons: Dictionary = {} # { "snack_set": Button, ... }
+
 @onready var play_area: Control = %PlayArea
 @onready var result_area: Control = %ResultArea
+@onready var prize_area: Control = %PrizeArea
+@onready var prize_header_label: Label = %PrizeHeaderLabel
+@onready var prize_preview_panel: PanelContainer = %PrizePreviewPanel
+@onready var prize_preview_image: TextureRect = %PrizePreviewImage
+@onready var prize_preview_name: Label = %PrizePreviewName
+@onready var prize_preview_desc: Label = %PrizePreviewDesc
+@onready var prize_preview_qty: Label = %PrizePreviewQty
+@onready var prize_row: HBoxContainer = %PrizeRow
+@onready var btn_confirm_prize: Button = %BtnConfirmPrize
 @onready var attempt_badge: Label = %AttemptBadge
 @onready var circular_timer: CircularTimer = %CircularTimer
 @onready var time_label: Label = %TimeLabel
@@ -105,8 +123,15 @@ func _ready() -> void:
 
 	btn_start.button_down.connect(_on_start_button_down)
 	btn_back.pressed.connect(_on_back_pressed)
+	btn_confirm_prize.pressed.connect(_on_confirm_prize_pressed)
+
+	if not RankingNet.prizes_updated.is_connected(_refresh_prize_ui):
+		RankingNet.prizes_updated.connect(_refresh_prize_ui)
+	if not RankingNet.client_request_finished.is_connected(_on_prize_response):
+		RankingNet.client_request_finished.connect(_on_prize_response)
 
 	result_area.visible = false
+	prize_area.visible = false
 	play_area.visible = true
 	_reset_play_area_transform()
 	_setup_ready_state(1)
@@ -150,6 +175,7 @@ func _init_win_overlays() -> void:
 
 func _clear_win_effects() -> void:
 	_confetti_burst_token += 1
+	_prize_fx_token += 1
 	if is_instance_valid(_win_bg_overlay):
 		_win_bg_overlay.stop_effect()
 	if is_instance_valid(_confetti_overlay):
@@ -217,6 +243,10 @@ func _setup_ready_state(attempt_num: int) -> void:
 	_session_recorded = false
 	_waiting_rank_response = false
 	_rank_submitted = false
+	_selected_prize_id = ""
+	_waiting_prize_claim = false
+	_prize_celebrating = false
+	_can_exit_after_prize = false
 	_clear_win_effects()
 	_reset_play_area_transform()
 	_release_all_popups()
@@ -283,6 +313,13 @@ func _begin_timer(next_running_state: State) -> void:
 		attempt_badge.remove_theme_color_override("font_color")
 
 func _input(event: InputEvent) -> void:
+	if current_state == State.PRIZE_VIEW and _prize_celebrating and _can_exit_after_prize:
+		if event is InputEventScreenTouch and event.pressed and not event.is_echo():
+			get_viewport().set_input_as_handled()
+			_can_exit_after_prize = false
+			_go_to_mod_select()
+		return
+
 	if current_state == State.RESULT_2 and _can_advance_to_final:
 		if event is InputEventScreenTouch and event.pressed and not event.is_echo():
 			if btn_back.visible and btn_back.get_global_rect().has_point(event.position):
@@ -307,7 +344,7 @@ func _process(delta: float) -> void:
 		_popup_timer -= delta
 		if _popup_timer <= 0.0:
 			_spawn_one_popup()
-			_popup_timer = randf_range(0.25, 0.52)
+			_popup_timer = randf_range(0.22, 0.45) if _prize_celebrating else randf_range(0.25, 0.52)
 
 	if current_state != State.RUNNING_1 and current_state != State.RUNNING_2:
 		return
@@ -557,6 +594,37 @@ func _trigger_double_flash(first_color: Color, second_color: Color, first_dur: f
 	)
 	_flash_tween.tween_property(screen_flash, "color:a", 0.0, second_dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
+func _trigger_prize_flash_show() -> void:
+	if not screen_flash:
+		return
+	if _flash_tween and _flash_tween.is_valid():
+		_flash_tween.kill()
+
+	screen_flash.visible = true
+	screen_flash.color = Color(1.0, 0.96, 0.72, 0.92)
+
+	_flash_tween = create_tween()
+	# 1차: 골드 플래시
+	_flash_tween.tween_property(screen_flash, "color:a", 0.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# 2차: 핑크 플래시
+	_flash_tween.tween_callback(func() -> void:
+		if screen_flash:
+			screen_flash.color = Color(1.0, 0.42, 0.75, 0.68)
+	)
+	_flash_tween.tween_property(screen_flash, "color:a", 0.0, 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# 3차: 스카이 시안 플래시
+	_flash_tween.tween_callback(func() -> void:
+		if screen_flash:
+			screen_flash.color = Color(0.38, 0.88, 1.0, 0.56)
+	)
+	_flash_tween.tween_property(screen_flash, "color:a", 0.0, 0.40).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# 4차: 화이트 여운 플래시
+	_flash_tween.tween_callback(func() -> void:
+		if screen_flash:
+			screen_flash.color = Color(1.0, 0.98, 0.88, 0.42)
+	)
+	_flash_tween.tween_property(screen_flash, "color:a", 0.0, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
 func _trigger_screen_shake(strength: float, duration: float, rot_deg: float = 0.0, is_hard_win: bool = false) -> void:
 	_reset_play_area_transform()
 	_update_play_area_pivot()
@@ -775,13 +843,33 @@ func _format_time(sec_val: float) -> String:
 	return "%02d:%02d" % [s, cs]
 
 func _on_back_pressed() -> void:
+	if _prize_celebrating or _waiting_prize_claim:
+		return
+
+	# 최종 결과에서 나갈 때: 10.00초 성공자만 상품 선택 화면으로 세로 슬라이드
+	if current_state == State.FINAL_RESULT:
+		var won_any: bool = (roundi(record_1 * 100.0) == TARGET_CS) or (roundi(record_2 * 100.0) == TARGET_CS)
+		if won_any:
+			_slide_to_prize_area()
+			return
+
+	_go_to_mod_select()
+
+func _go_to_mod_select() -> void:
+	_popup_active = false
+	_can_exit_after_prize = false
 	_clear_win_effects()
-	if not _session_recorded and current_state == State.FINAL_RESULT:
+	_release_all_popups()
+	if not _session_recorded and (current_state == State.FINAL_RESULT or current_state == State.PRIZE_VIEW):
 		_commit_session_stats("")
 	if RankingNet.client_request_finished.is_connected(_on_rank_response):
 		RankingNet.client_request_finished.disconnect(_on_rank_response)
+	if RankingNet.client_request_finished.is_connected(_on_prize_response):
+		RankingNet.client_request_finished.disconnect(_on_prize_response)
 	if RankingNet.rankings_updated.is_connected(_update_rank_button_text):
 		RankingNet.rankings_updated.disconnect(_update_rank_button_text)
+	if RankingNet.prizes_updated.is_connected(_refresh_prize_ui):
+		RankingNet.prizes_updated.disconnect(_refresh_prize_ui)
 	SceneTransition.change_scene_to_file("res://com.ms.dd.sc.main/scene/mod_select.tscn")
 
 # ==============================================================================
@@ -943,11 +1031,331 @@ func _commit_session_stats(student_id: String) -> void:
 		"won": won_any
 	})
 
+# ==============================================================================
+# 상품 선택 화면 (ResultArea → 위로 슬라이드 → 선택 → 확정 폭죽 연출)
+# ==============================================================================
+func _slide_to_prize_area() -> void:
+	current_state = State.PRIZE_VIEW
+	_selected_prize_id = ""
+	_waiting_prize_claim = false
+	_prize_celebrating = false
+	_can_exit_after_prize = false
+	btn_back.disabled = true
+	btn_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	_rebuild_prize_cards()
+	_update_prize_preview()
+
+	var screen_h := size.y
+	if screen_h <= 0.0:
+		screen_h = get_viewport_rect().size.y
+
+	prize_area.position = Vector2(0.0, screen_h)
+	prize_area.rotation = 0.0
+	prize_area.visible = true
+
+	var tween := create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(result_area, "position:y", -screen_h, 0.45)
+	tween.tween_property(prize_area, "position:y", 0.0, 0.45)
+	await tween.finished
+
+	result_area.visible = false
+	result_area.position = Vector2.ZERO
+	btn_back.disabled = false
+	btn_back.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	if not RankingNet.is_client_busy():
+		RankingNet.request_prize_sync()
+
+func _rebuild_prize_cards() -> void:
+	for child in prize_row.get_children():
+		child.queue_free()
+	_prize_card_buttons.clear()
+
+	var ids := RankingNet.get_prize_ids_for_mode(GameData.is_hard_mode)
+	var first_available := ""
+
+	for pid in ids:
+		var info := RankingNet.get_prize_info(pid)
+		if info.is_empty():
+			continue
+
+		var qty := RankingNet.get_prize_qty(pid)
+		var max_qty := int(info.get("max_qty", 1))
+		var is_sold_out := qty <= 0
+
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(175, 165)
+		btn.disabled = is_sold_out
+		btn.clip_contents = true
+		btn.modulate = Color(0.55, 0.55, 0.58, 0.8) if is_sold_out else Color.WHITE
+
+		var vbox := VBoxContainer.new()
+		vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+		vbox.offset_left = 8
+		vbox.offset_top = 8
+		vbox.offset_right = -8
+		vbox.offset_bottom = -8
+		vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+		vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		btn.add_child(vbox)
+
+		var tex_rect := TextureRect.new()
+		tex_rect.custom_minimum_size = Vector2(0, 82)
+		tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tex_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var img_path := str(info.get("image", ""))
+		if ResourceLoader.exists(img_path):
+			tex_rect.texture = load(img_path)
+		vbox.add_child(tex_rect)
+
+		var name_lbl := Label.new()
+		name_lbl.text = str(info.get("name", pid))
+		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name_lbl.add_theme_font_size_override("font_size", 16)
+		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vbox.add_child(name_lbl)
+
+		var qty_lbl := Label.new()
+		qty_lbl.text = "남은 수량: %d / %d" % [qty, max_qty]
+		qty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		qty_lbl.add_theme_font_size_override("font_size", 14)
+		qty_lbl.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45) if is_sold_out else Color(0.75, 0.95, 0.8))
+		qty_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vbox.add_child(qty_lbl)
+
+		if is_sold_out:
+			var badge := Label.new()
+			badge.text = "소진"
+			badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			badge.position = Vector2(10, 8)
+			badge.size = Vector2(64, 28)
+			badge.add_theme_font_size_override("font_size", 16)
+			badge.add_theme_color_override("font_color", Color.WHITE)
+			badge.add_theme_color_override("font_outline_color", Color(0.65, 0.08, 0.08, 1.0))
+			badge.add_theme_constant_override("outline_size", 6)
+			badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			btn.add_child(badge)
+		elif first_available.is_empty():
+			first_available = pid
+
+		btn.pressed.connect(_on_prize_card_pressed.bind(pid))
+		prize_row.add_child(btn)
+		_prize_card_buttons[pid] = btn
+
+	if _selected_prize_id.is_empty() or RankingNet.get_prize_qty(_selected_prize_id) <= 0:
+		_selected_prize_id = first_available
+
+	_highlight_selected_prize_card()
+
+func _refresh_prize_ui() -> void:
+	if current_state != State.PRIZE_VIEW or _prize_celebrating:
+		return
+	_rebuild_prize_cards()
+	_update_prize_preview()
+
+func _on_prize_card_pressed(prize_id: String) -> void:
+	if _waiting_prize_claim or _prize_celebrating:
+		return
+	if RankingNet.get_prize_qty(prize_id) <= 0:
+		return
+	_selected_prize_id = prize_id
+	_highlight_selected_prize_card()
+	_update_prize_preview()
+
+func _highlight_selected_prize_card() -> void:
+	for pid in _prize_card_buttons.keys():
+		var btn: Button = _prize_card_buttons[pid]
+		if btn.disabled:
+			btn.modulate = Color(0.55, 0.55, 0.58, 0.8)
+		elif pid == _selected_prize_id:
+			btn.modulate = Color(1.0, 0.94, 0.65, 1.0)
+		else:
+			btn.modulate = Color.WHITE
+
+func _update_prize_preview() -> void:
+	if _selected_prize_id.is_empty():
+		prize_header_label.text = "모든 상품이 소진되었습니다"
+		prize_preview_image.texture = null
+		prize_preview_name.text = "상품 소진"
+		prize_preview_desc.text = "진행자에게 문의해 주세요."
+		prize_preview_qty.text = "남은 수량: 0"
+		btn_confirm_prize.text = "나가기"
+		btn_confirm_prize.disabled = false
+		return
+
+	var info := RankingNet.get_prize_info(_selected_prize_id)
+	var qty := RankingNet.get_prize_qty(_selected_prize_id)
+	var max_qty := int(info.get("max_qty", 1))
+	var img_path := str(info.get("image", ""))
+
+	prize_header_label.text = "축하합니다! 상품을 선택하세요"
+	prize_preview_image.texture = load(img_path) if ResourceLoader.exists(img_path) else null
+	prize_preview_name.text = str(info.get("name", _selected_prize_id))
+	prize_preview_desc.text = str(info.get("desc", ""))
+	prize_preview_qty.text = "남은 수량: %d / %d" % [qty, max_qty]
+	btn_confirm_prize.text = "확정"
+	btn_confirm_prize.disabled = (qty <= 0 or _waiting_prize_claim)
+
+func _on_confirm_prize_pressed() -> void:
+	if _waiting_prize_claim or _prize_celebrating:
+		return
+
+	# 모든 상품이 소진된 경우 그냥 나가기
+	if _selected_prize_id.is_empty():
+		_go_to_mod_select()
+		return
+
+	_waiting_prize_claim = true
+	btn_confirm_prize.disabled = true
+	btn_back.disabled = true
+	prize_header_label.text = "상품 수량 확인 중..."
+	RankingNet.request_claim_prize(_selected_prize_id)
+
+func _on_prize_response(ok: bool, result: Dictionary) -> void:
+	if not _waiting_prize_claim:
+		return
+	if str(result.get("cmd", "")) != "claim_prize":
+		return
+
+	_waiting_prize_claim = false
+
+	if not ok:
+		btn_back.disabled = false
+		if str(result.get("error", "")) == "out_of_stock":
+			prize_header_label.text = "방금 소진되었습니다! 다른 상품을 골라주세요."
+			_selected_prize_id = ""
+			_rebuild_prize_cards()
+			_update_prize_preview()
+		else:
+			prize_header_label.text = "연결 실패: %s" % str(result.get("msg", "호스트 확인 필요"))
+			btn_confirm_prize.disabled = false
+		return
+
+	_play_prize_confirm_celebration()
+
+func _play_prize_confirm_celebration() -> void:
+	_prize_celebrating = true
+	_can_exit_after_prize = false
+	_prize_fx_token += 1
+	var my_fx_token := _prize_fx_token
+
+	btn_confirm_prize.disabled = true
+	btn_confirm_prize.text = "축하합니다!"
+	btn_back.disabled = true
+
+	var info := RankingNet.get_prize_info(_selected_prize_id)
+	var prize_name := str(info.get("name", _selected_prize_id))
+	prize_header_label.text = "수령 확정! [%s]" % prize_name
+
+	# 레이어 정렬: PrizeArea -> WinBgOverlay(후광) -> 팝업 -> ConfettiOverlay -> ColorRect(screen_flash)
+	if is_instance_valid(_win_bg_overlay):
+		move_child(_win_bg_overlay, maxi(prize_area.get_index() + 1, 0))
+		_win_bg_overlay.play_win_effect(true)
+
+	for lbl in _all_popup_nodes:
+		if is_instance_valid(lbl) and lbl.get_parent() == self:
+			move_child(lbl, get_child_count() - 1)
+
+	if is_instance_valid(_confetti_overlay):
+		move_child(_confetti_overlay, get_child_count() - 1)
+
+	if screen_flash and screen_flash.get_parent() == self:
+		move_child(screen_flash, get_child_count() - 1)
+
+	# 하드 모드급 4연속 컬러렉트 플래시 + 강한 2단계 셰이크(회전 포함) + 컨페티 + 팝업 폭주
+	_trigger_prize_flash_show()
+	_shake_prize_area(52.0, 1.35, 4.2)
+	_launch_win_confetti(true)
+
+	var popup_pool: Array[String] = GM.get_popup_pool(0, true, true)
+	_popup_pool_texts = popup_pool.duplicate()
+	_popup_pool_texts.shuffle()
+	_popup_color = Color(1.0, 0.95, 0.35)
+	_popup_is_win = true
+	_popup_cursor = 0
+	_popup_active = true
+	_popup_timer = 0.25
+	_spawn_one_popup()
+	_spawn_one_popup()
+	_spawn_one_popup()
+
+	# 연타로 바로 넘어가는 것 방지용 최소 연출 대기 후 클릭 대기 모드 전환
+	_enable_prize_exit_after_delay(my_fx_token)
+	# 클릭할 때까지 컨페티와 플래시가 계속 이어지도록 루프
+	_run_prize_celebration_loop(my_fx_token)
+
+func _enable_prize_exit_after_delay(my_fx_token: int) -> void:
+	await get_tree().create_timer(1.1).timeout
+	if my_fx_token != _prize_fx_token or current_state != State.PRIZE_VIEW or not _prize_celebrating:
+		return
+	var info := RankingNet.get_prize_info(_selected_prize_id)
+	var prize_name := str(info.get("name", _selected_prize_id))
+	prize_header_label.text = "수령 확정! [%s]  —  화면을 터치해 나가기" % prize_name
+	btn_confirm_prize.text = "화면을 터치해 나가기"
+	_can_exit_after_prize = true
+
+func _run_prize_celebration_loop(my_fx_token: int) -> void:
+	while my_fx_token == _prize_fx_token and current_state == State.PRIZE_VIEW and _prize_celebrating:
+		await get_tree().create_timer(1.9).timeout
+		if my_fx_token != _prize_fx_token or current_state != State.PRIZE_VIEW or not _prize_celebrating:
+			break
+		_launch_win_confetti(true)
+		_trigger_double_flash(Color(1.0, 0.92, 0.45, 0.32), Color(1.0, 0.42, 0.78, 0.26), 0.24, 0.42)
+		_shake_prize_area(16.0, 0.38, 1.4)
+
+func _shake_prize_area(strength: float, duration: float, rot_deg: float = 0.0) -> void:
+	if _shake_tween and _shake_tween.is_valid():
+		_shake_tween.kill()
+
+	var target_size := prize_area.size
+	if target_size.x <= 0.0 or target_size.y <= 0.0:
+		target_size = Vector2(1280.0, 720.0)
+	prize_area.pivot_offset = target_size * 0.5
+
+	_shake_tween = create_tween()
+
+	# 1단계: 강한 초기 충격파 + 회전 셰이크
+	var p1_steps := 12
+	var p1_dur := duration * 0.45
+	var p1_step_t := p1_dur / float(p1_steps)
+	for i in range(p1_steps):
+		var decay := 1.0 - (float(i) / float(p1_steps)) * 0.35
+		var offset := Vector2(
+			randf_range(-strength, strength) * decay,
+			randf_range(-strength * 0.72, strength * 0.72) * decay
+		)
+		var rot := deg_to_rad(randf_range(-rot_deg, rot_deg) * decay)
+		_shake_tween.tween_property(prize_area, "position", offset, p1_step_t)
+		_shake_tween.parallel().tween_property(prize_area, "rotation", rot, p1_step_t)
+
+	# 2단계: 여진 감쇠
+	var p2_steps := 16
+	var p2_dur := duration * 0.55
+	var p2_step_t := p2_dur / float(p2_steps)
+	for j in range(p2_steps):
+		var decay2 := (1.0 - (float(j) / float(p2_steps))) * 0.60
+		var offset2 := Vector2(
+			randf_range(-strength, strength) * decay2,
+			randf_range(-strength * 0.65, strength * 0.65) * decay2
+		)
+		var rot2 := deg_to_rad(randf_range(-rot_deg, rot_deg) * decay2)
+		_shake_tween.tween_property(prize_area, "position", offset2, p2_step_t)
+		_shake_tween.parallel().tween_property(prize_area, "rotation", rot2, p2_step_t)
+
+	_shake_tween.tween_property(prize_area, "position", Vector2.ZERO, 0.08)
+	_shake_tween.parallel().tween_property(prize_area, "rotation", 0.0, 0.08)
+
 
 # ==============================================================================
 # 내부 클래스 1: 성공 배경 오버레이 (블러 광원 번짐 + 은은한 충격파 링)
 # ==============================================================================
 class WinBgOverlay extends Control:
+	const RING_DELAYS := [0.0, 0.20, 0.42]
+
 	var _active: bool = false
 	var _is_hard: bool = false
 	var _time: float = 0.0
@@ -1048,9 +1456,8 @@ class WinBgOverlay extends Control:
 				_draw_glow(center + dist, orb_rad, Color(col.r, col.g, col.b, orb_a))
 
 			# 3. 얇고 은은하게 겹쳐 퍼지는 충격파 링 3개
-			var ring_delays := [0.0, 0.20, 0.42]
-			for d in range(ring_delays.size()):
-				var t_ring := _time - float(ring_delays[d])
+			for d in range(RING_DELAYS.size()):
+				var t_ring := _time - float(RING_DELAYS[d])
 				if t_ring >= 0.0 and t_ring <= 1.35:
 					var prog := t_ring / 1.35
 					var eased := 1.0 - pow(1.0 - prog, 3.0)
@@ -1075,7 +1482,33 @@ class WinBgOverlay extends Control:
 				draw_arc(center, rad_n, 0.0, TAU, 64, Color(1.0, 0.95, 0.70, a_n), lerpf(6.0, 1.5, prog_n), true)
 
 # ==============================================================================
-# 내부 클래스 2: 휘어지고 뒤집히며 그림자 지는 2D 컨페티 오버레이
+# 내부 클래스 2: 컨페티 파티클 데이터 (오브젝트 풀링용 타입 클래스)
+# ==============================================================================
+class ConfettiParticle:
+	var pos: Vector2 = Vector2.ZERO
+	var vel: Vector2 = Vector2.ZERO
+	var gravity: float = 0.0
+	var drag: float = 0.0
+	var half_w_base: float = 0.0
+	var h: float = 0.0
+	var rot: float = 0.0
+	var rot_speed: float = 0.0
+	var flip_phase: float = 0.0
+	var flip_speed: float = 0.0
+	var bend_phase: float = 0.0
+	var bend_speed: float = 0.0
+	var bend_amp: float = 0.0
+	var sway_phase: float = 0.0
+	var sway_freq: float = 0.0
+	var sway_amp: float = 0.0
+	var color: Color = Color.WHITE
+	var life: float = 0.0
+	var max_life: float = 1.0
+	var inv_max_life: float = 1.0
+	var active: bool = false
+
+# ==============================================================================
+# 내부 클래스 3: 고정 크기 풀링 + 단일 배치 드로우 2D 컨페티 오버레이
 # ==============================================================================
 class ConfettiOverlay extends Control:
 	const NORMAL_PALETTE: Array[Color] = [
@@ -1098,153 +1531,276 @@ class ConfettiOverlay extends Control:
 	]
 
 	const MAX_PARTICLES := 520
-	var _particles: Array[Dictionary] = []
+	const SEGMENTS := 3
+	const VERTS_PER_STRIP := (SEGMENTS + 1) * 2 # 8 (4단면 x 좌/우)
+	const VERTS_PER_PARTICLE := VERTS_PER_STRIP * 2 # 16 (그림자 8 + 본체 8)
+	const INDICES_PER_STRIP := SEGMENTS * 6 # 18 (3쿼드 x 2삼각형 x 3정점)
+	const INDICES_PER_PARTICLE := INDICES_PER_STRIP * 2 # 36
+	const SHADOW_OFFSET := Vector2(5.0, 7.0)
+	const SIN_60 := 0.8660254 # sin(PI / 3)
+
+	# 고정 크기 링 버퍼 풀
+	var _pool: Array[ConfettiParticle] = []
+	var _write_idx: int = 0
+	var _active_count: int = 0
+
+	# 단일 배치 드로우용 재사용 버퍼 (프레임당 다중 폴리곤 할당 제거)
+	var _batch_points: PackedVector2Array = PackedVector2Array()
+	var _batch_colors: PackedColorArray = PackedColorArray()
+	var _batch_indices: PackedInt32Array = PackedInt32Array()
+
+	func _init() -> void:
+		_pool.resize(MAX_PARTICLES)
+		for i in range(MAX_PARTICLES):
+			_pool[i] = ConfettiParticle.new()
 
 	func spawn_burst(origin: Vector2, dir_angle: float, spread_rad: float, count: int, speed_min: float, speed_max: float, is_hard: bool) -> void:
 		var palette := HARD_PALETTE if is_hard else NORMAL_PALETTE
-		for i in range(count):
-			if _particles.size() >= MAX_PARTICLES:
-				_particles.pop_front()
+		var pal_size := palette.size()
+		var half_spread := spread_rad * 0.5
+		var w_min := 11.0 if is_hard else 10.0
+		var w_max := 18.0 if is_hard else 16.0
+		var h_min := 16.0 if is_hard else 14.0
+		var h_max := 26.0 if is_hard else 22.0
+		var life_min := 3.2 if is_hard else 2.6
+		var life_max := 4.8 if is_hard else 4.0
 
-			var ang := dir_angle + randf_range(-spread_rad * 0.5, spread_rad * 0.5)
+		for _i in range(count):
+			var p := _pool[_write_idx]
+			_write_idx += 1
+			if _write_idx == MAX_PARTICLES:
+				_write_idx = 0
+			if not p.active:
+				p.active = true
+				_active_count += 1
+
+			var ang := dir_angle + randf_range(-half_spread, half_spread)
 			var spd := randf_range(speed_min, speed_max)
-			var p := {
-				"pos": origin + Vector2(randf_range(-20.0, 20.0), randf_range(-14.0, 14.0)),
-				"vel": Vector2(cos(ang), sin(ang)) * spd,
-				"gravity": randf_range(440.0, 660.0),
-				"drag": randf_range(1.0, 1.65),
-				"w": randf_range(11.0, 18.0) if is_hard else randf_range(10.0, 16.0),
-				"h": randf_range(16.0, 26.0) if is_hard else randf_range(14.0, 22.0),
-				"rot": randf_range(0.0, TAU),
-				"rot_speed": randf_range(-6.5, 6.5),
-				"flip_phase": randf_range(0.0, TAU),
-				"flip_speed": randf_range(7.0, 14.0),
-				"bend_phase": randf_range(0.0, TAU),
-				"bend_speed": randf_range(6.0, 11.0),
-				"bend_amp": randf_range(3.0, 7.5),
-				"sway_phase": randf_range(0.0, TAU),
-				"sway_freq": randf_range(3.2, 5.8),
-				"sway_amp": randf_range(55.0, 130.0),
-				"color": palette[randi() % palette.size()],
-				"life": 0.0,
-				"max_life": randf_range(3.2, 4.8) if is_hard else randf_range(2.6, 4.0),
-			}
-			_particles.append(p)
+			p.pos = origin + Vector2(randf_range(-20.0, 20.0), randf_range(-14.0, 14.0))
+			p.vel = Vector2(cos(ang), sin(ang)) * spd
+			p.gravity = randf_range(440.0, 660.0)
+			p.drag = randf_range(1.0, 1.65)
+			p.half_w_base = randf_range(w_min, w_max) * 0.5
+			p.h = randf_range(h_min, h_max)
+			p.rot = randf_range(0.0, TAU)
+			p.rot_speed = randf_range(-6.5, 6.5)
+			p.flip_phase = randf_range(0.0, TAU)
+			p.flip_speed = randf_range(7.0, 14.0)
+			p.bend_phase = randf_range(0.0, TAU)
+			p.bend_speed = randf_range(6.0, 11.0)
+			p.bend_amp = randf_range(3.0, 7.5)
+			p.sway_phase = randf_range(0.0, TAU)
+			p.sway_freq = randf_range(3.2, 5.8)
+			p.sway_amp = randf_range(55.0, 130.0)
+			p.color = palette[randi() % pal_size]
+			p.life = 0.0
+			p.max_life = randf_range(life_min, life_max)
+			p.inv_max_life = 1.0 / p.max_life
+
 		queue_redraw()
 
 	func clear_particles() -> void:
-		_particles.clear()
+		for i in range(MAX_PARTICLES):
+			_pool[i].active = false
+		_write_idx = 0
+		_active_count = 0
 		queue_redraw()
 
 	func _process(delta: float) -> void:
-		if _particles.is_empty():
+		if _active_count == 0:
 			return
 
 		var h_limit := size.y + 80.0
-		var i := _particles.size() - 1
-		while i >= 0:
-			var p: Dictionary = _particles[i]
-			p["life"] = float(p["life"]) + delta
-			if float(p["life"]) >= float(p["max_life"]) or (p["pos"] as Vector2).y > h_limit:
-				_particles.remove_at(i)
-				i -= 1
+		var active_seen := 0
+		var total_active := _active_count
+		for i in range(MAX_PARTICLES):
+			if active_seen >= total_active:
+				break
+			var p := _pool[i]
+			if not p.active:
+				continue
+			active_seen += 1
+
+			p.life += delta
+			if p.life >= p.max_life or p.pos.y > h_limit:
+				p.active = false
+				_active_count -= 1
 				continue
 
-			var vel: Vector2 = p["vel"]
-			var drag: float = float(p["drag"])
-			vel *= maxf(0.0, 1.0 - drag * delta)
-			vel.y += float(p["gravity"]) * delta
+			var damp := maxf(0.0, 1.0 - p.drag * delta)
+			p.vel.x *= damp
 			# 종이 낙하 시 공기 저항으로 종단 속도 제한
-			vel.y = minf(vel.y, 260.0)
+			p.vel.y = minf(p.vel.y * damp + p.gravity * delta, 260.0)
 
-			var sway_phase: float = float(p["sway_phase"]) + float(p["sway_freq"]) * delta
-			p["sway_phase"] = sway_phase
-			var sway_dx := sin(sway_phase) * float(p["sway_amp"]) * delta
+			p.sway_phase += p.sway_freq * delta
+			p.pos.x += (p.vel.x + sin(p.sway_phase) * p.sway_amp) * delta
+			p.pos.y += p.vel.y * delta
 
-			var pos: Vector2 = p["pos"]
-			pos += vel * delta
-			pos.x += sway_dx
-			p["pos"] = pos
-			p["vel"] = vel
-
-			p["rot"] = float(p["rot"]) + float(p["rot_speed"]) * delta
-			p["flip_phase"] = float(p["flip_phase"]) + float(p["flip_speed"]) * delta
-			p["bend_phase"] = float(p["bend_phase"]) + float(p["bend_speed"]) * delta
-			i -= 1
+			p.rot += p.rot_speed * delta
+			p.flip_phase += p.flip_speed * delta
+			p.bend_phase += p.bend_speed * delta
 
 		queue_redraw()
 
+	func _write_particle_indices(p_idx: int) -> void:
+		var i_base := p_idx * INDICES_PER_PARTICLE
+		var v_sh := p_idx * VERTS_PER_PARTICLE
+		var v_bd := v_sh + VERTS_PER_STRIP
+		for s in range(SEGMENTS):
+			var s_i := i_base + s * 6
+			var a := v_sh + s * 2
+			_batch_indices[s_i] = a
+			_batch_indices[s_i + 1] = a + 1
+			_batch_indices[s_i + 2] = a + 3
+			_batch_indices[s_i + 3] = a
+			_batch_indices[s_i + 4] = a + 3
+			_batch_indices[s_i + 5] = a + 2
+
+			var b_i := s_i + INDICES_PER_STRIP
+			var b := v_bd + s * 2
+			_batch_indices[b_i] = b
+			_batch_indices[b_i + 1] = b + 1
+			_batch_indices[b_i + 2] = b + 3
+			_batch_indices[b_i + 3] = b
+			_batch_indices[b_i + 4] = b + 3
+			_batch_indices[b_i + 5] = b + 2
+
+	func _shade_color(base_col: Color, seg_shade: float, alpha: float) -> Color:
+		if seg_shade > 1.0:
+			var t := minf((seg_shade - 1.0) * 1.4, 0.45)
+			return Color(
+				base_col.r + (1.0 - base_col.r) * t,
+				base_col.g + (1.0 - base_col.g) * t,
+				base_col.b + (1.0 - base_col.b) * t,
+				alpha
+			)
+		var k := 1.0 - minf(1.0 - seg_shade, 0.42)
+		return Color(base_col.r * k, base_col.g * k, base_col.b * k, alpha)
+
 	func _draw() -> void:
-		if _particles.is_empty():
+		if _active_count == 0:
 			return
 
-		const SEGMENTS := 3
-		for p in _particles:
-			var life_ratio := clampf(float(p["life"]) / float(p["max_life"]), 0.0, 1.0)
+		var req_verts := _active_count * VERTS_PER_PARTICLE
+		var req_indices := _active_count * INDICES_PER_PARTICLE
+		if _batch_points.size() != req_verts:
+			_batch_points.resize(req_verts)
+			_batch_colors.resize(req_verts)
+		if _batch_indices.size() != req_indices:
+			var prev_particles := _batch_indices.size() / INDICES_PER_PARTICLE
+			_batch_indices.resize(req_indices)
+			for p_idx in range(prev_particles, _active_count):
+				_write_particle_indices(p_idx)
+
+		var drawn := 0
+		var idx := _write_idx
+		for _k in range(MAX_PARTICLES):
+			if drawn >= _active_count:
+				break
+			var p := _pool[idx]
+			idx += 1
+			if idx == MAX_PARTICLES:
+				idx = 0
+			if not p.active:
+				continue
+
+			var life_ratio := clampf(p.life * p.inv_max_life, 0.0, 1.0)
 			var alpha := 1.0
 			if life_ratio > 0.72:
 				alpha = clampf((1.0 - life_ratio) / 0.28, 0.0, 1.0)
 
-			var pos: Vector2 = p["pos"]
-			var w: float = float(p["w"]) * 0.5
-			var h: float = float(p["h"])
-			var rot: float = float(p["rot"])
-			var flip_cos := cos(float(p["flip_phase"]))
-			var flip_sin := sin(float(p["flip_phase"]))
-			var bend_phase: float = float(p["bend_phase"])
-			var bend_amp: float = float(p["bend_amp"])
-			var base_col: Color = p["color"]
+			var flip_cos := cos(p.flip_phase)
+			var flip_sin := sin(p.flip_phase)
+			var sin_bend := sin(p.bend_phase)
+			var cos_bend := cos(p.bend_phase)
 
 			# 3D 뒤집힘 표현: 폭을 cos(flip_phase)로 압축
-			var half_w := w * (signf(flip_cos) * maxf(absf(flip_cos), 0.14))
-			var dir_y := Vector2(cos(rot), sin(rot))
+			var abs_flip := absf(flip_cos)
+			var min_w := maxf(abs_flip, 0.14)
+			var half_w := p.half_w_base * (min_w if flip_cos >= 0.0 else -min_w)
+			var dir_y := Vector2(cos(p.rot), sin(p.rot))
 			var dir_x := Vector2(-dir_y.y, dir_y.x)
-			var shadow_offset := Vector2(5.0, 7.0)
+			var side_vec := dir_x * half_w
 
 			# 각도 및 휘어짐에 따른 그림자 / 하이라이트 계산
-			var shade_base := 0.72 + 0.28 * absf(flip_cos)
+			var shade_base := 0.72 + 0.28 * abs_flip
 			if flip_cos < 0.0:
 				shade_base *= 0.84
 
-			var left_pts: Array[Vector2] = []
-			var right_pts: Array[Vector2] = []
-			left_pts.resize(SEGMENTS + 1)
-			right_pts.resize(SEGMENTS + 1)
+			# 루프 불변 삼각함수 값을 파티클당 1회만 계산 (u=0, 1 양 끝단은 curve=0)
+			var s_term := SIN_60 * sin_bend * p.bend_amp
+			var c_term := SIN_60 * cos_bend * (p.bend_amp * 0.28)
+			var curve_scale := flip_sin * 0.65
+			var c1 := (s_term + c_term) * curve_scale
+			var c2 := (s_term - c_term) * curve_scale
 
-			for s in range(SEGMENTS + 1):
-				var u := float(s) / float(SEGMENTS)
-				var y_local := (u - 0.5) * h
-				var curve := sin(u * PI) * sin(bend_phase) * bend_amp + sin(u * TAU) * cos(bend_phase) * (bend_amp * 0.28)
-				var spine := pos + dir_y * y_local + dir_x * (curve * flip_sin * 0.65)
-				var side_vec := dir_x * half_w
-				left_pts[s] = spine - side_vec
-				right_pts[s] = spine + side_vec
+			var half_h := p.h * 0.5
+			var third_h := p.h * 0.16666667
+			var pos := p.pos
 
-			# 드롭 섀도우
+			var spine0 := pos - dir_y * half_h
+			var spine1 := pos - dir_y * third_h + dir_x * c1
+			var spine2 := pos + dir_y * third_h + dir_x * c2
+			var spine3 := pos + dir_y * half_h
+
+			var l0 := spine0 - side_vec
+			var r0 := spine0 + side_vec
+			var l1 := spine1 - side_vec
+			var r1 := spine1 + side_vec
+			var l2 := spine2 - side_vec
+			var r2 := spine2 + side_vec
+			var l3 := spine3 - side_vec
+			var r3 := spine3 + side_vec
+
+			var v_sh := drawn * VERTS_PER_PARTICLE
+			var v_bd := v_sh + VERTS_PER_STRIP
+
+			# 드롭 섀도우 (정점 8개, 인덱스 18개 공유)
+			_batch_points[v_sh] = l0 + SHADOW_OFFSET
+			_batch_points[v_sh + 1] = r0 + SHADOW_OFFSET
+			_batch_points[v_sh + 2] = l1 + SHADOW_OFFSET
+			_batch_points[v_sh + 3] = r1 + SHADOW_OFFSET
+			_batch_points[v_sh + 4] = l2 + SHADOW_OFFSET
+			_batch_points[v_sh + 5] = r2 + SHADOW_OFFSET
+			_batch_points[v_sh + 6] = l3 + SHADOW_OFFSET
+			_batch_points[v_sh + 7] = r3 + SHADOW_OFFSET
+
 			var shadow_col := Color(0.02, 0.02, 0.05, 0.18 * alpha)
-			for s in range(SEGMENTS):
-				var quad_sh := PackedVector2Array([
-					left_pts[s] + shadow_offset,
-					right_pts[s] + shadow_offset,
-					right_pts[s + 1] + shadow_offset,
-					left_pts[s + 1] + shadow_offset,
-				])
-				draw_colored_polygon(quad_sh, shadow_col)
+			_batch_colors[v_sh] = shadow_col
+			_batch_colors[v_sh + 1] = shadow_col
+			_batch_colors[v_sh + 2] = shadow_col
+			_batch_colors[v_sh + 3] = shadow_col
+			_batch_colors[v_sh + 4] = shadow_col
+			_batch_colors[v_sh + 5] = shadow_col
+			_batch_colors[v_sh + 6] = shadow_col
+			_batch_colors[v_sh + 7] = shadow_col
 
-			# 본체 3세그먼트
-			for s in range(SEGMENTS):
-				var seg_shade := shade_base + (float(s) - 1.0) * 0.08 * sin(bend_phase)
-				var col: Color
-				if seg_shade > 1.0:
-					col = base_col.lerp(Color.WHITE, clampf((seg_shade - 1.0) * 1.4, 0.0, 0.45))
-				else:
-					col = base_col.darkened(clampf(1.0 - seg_shade, 0.0, 0.42))
-				col.a = alpha
+			# 본체 3세그먼트 (정점 8개, 단면별 연속 그라데이션 음영)
+			_batch_points[v_bd] = l0
+			_batch_points[v_bd + 1] = r0
+			_batch_points[v_bd + 2] = l1
+			_batch_points[v_bd + 3] = r1
+			_batch_points[v_bd + 4] = l2
+			_batch_points[v_bd + 5] = r2
+			_batch_points[v_bd + 6] = l3
+			_batch_points[v_bd + 7] = r3
 
-				var quad := PackedVector2Array([
-					left_pts[s],
-					right_pts[s],
-					right_pts[s + 1],
-					left_pts[s + 1],
-				])
-				draw_colored_polygon(quad, col)
+			var base_col := p.color
+			var shade_step := 0.06 * sin_bend
+			var col0 := _shade_color(base_col, shade_base - 1.5 * shade_step, alpha)
+			var col1 := _shade_color(base_col, shade_base - 0.5 * shade_step, alpha)
+			var col2 := _shade_color(base_col, shade_base + 0.5 * shade_step, alpha)
+			var col3 := _shade_color(base_col, shade_base + 1.5 * shade_step, alpha)
+
+			_batch_colors[v_bd] = col0
+			_batch_colors[v_bd + 1] = col0
+			_batch_colors[v_bd + 2] = col1
+			_batch_colors[v_bd + 3] = col1
+			_batch_colors[v_bd + 4] = col2
+			_batch_colors[v_bd + 5] = col2
+			_batch_colors[v_bd + 6] = col3
+			_batch_colors[v_bd + 7] = col3
+
+			drawn += 1
+
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _batch_indices, _batch_points, _batch_colors)

@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bx8qat16tfon"
-valid=false
+uid="uid://c67422403bjey"
+path="res://.godot/imported/prize_loopy_big.png-ff2a94002e3ea67fa544f69003a5d57a.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://prize_loopy_big.png"
+dest_files=["res://.godot/imported/prize_loopy_big.png-ff2a94002e3ea67fa544f69003a5d57a.ctex"]
 
 [params]
 

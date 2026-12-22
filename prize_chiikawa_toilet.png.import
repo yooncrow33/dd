@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dptk6tj1qs6ob"
-valid=false
+uid="uid://blgglsxhteyxu"
+path="res://.godot/imported/prize_chiikawa_toilet.png-05c554a3a8babbb75c74a8bf6f99dbf8.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://prize_chiikawa_toilet.png"
+dest_files=["res://.godot/imported/prize_chiikawa_toilet.png-05c554a3a8babbb75c74a8bf6f99dbf8.ctex"]
 
 [params]
 

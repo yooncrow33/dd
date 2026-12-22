@@ -191,7 +191,7 @@ theme_override_constants/separation = 50
 [node name="Control" type="Control" parent="PrizeArea/RootVbox" unique_id=1768670224]
 layout_mode = 2
 
-[node name="HeaderLabel" type="Label" parent="PrizeArea/RootVbox" unique_id=1017699852]
+[node name="PrizeHeaderLabel" type="Label" parent="PrizeArea/RootVbox" unique_id=1017699852]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_nde8l")
@@ -200,17 +200,18 @@ text = "축하합니다! 상품을 선택하십시오!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="PreviewPanel" type="PanelContainer" parent="PrizeArea/RootVbox" unique_id=1312627002]
+[node name="PrizePreviewPanel" type="PanelContainer" parent="PrizeArea/RootVbox" unique_id=1312627002]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 4
 size_flags_vertical = 3
 
-[node name="PreviewHBox" type="HBoxContainer" parent="PrizeArea/RootVbox/PreviewPanel" unique_id=103003947]
+[node name="PreviewHBox" type="HBoxContainer" parent="PrizeArea/RootVbox/PrizePreviewPanel" unique_id=103003947]
 layout_mode = 2
 theme_override_constants/separation = 32
 alignment = 1
 
-[node name="PreviewImage" type="TextureRect" parent="PrizeArea/RootVbox/PreviewPanel/PreviewHBox" unique_id=1282249225]
+[node name="PrizePreviewImage" type="TextureRect" parent="PrizeArea/RootVbox/PrizePreviewPanel/PreviewHBox" unique_id=1282249225]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 280)
 layout_mode = 2
@@ -219,25 +220,36 @@ size_flags_vertical = 4
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PreviewName" type="Label" parent="PrizeArea/RootVbox/PreviewPanel/PreviewHBox" unique_id=68716385]
-unique_name_in_owner = true
+[node name="VBoxContainer" type="VBoxContainer" parent="PrizeArea/RootVbox/PrizePreviewPanel/PreviewHBox" unique_id=1550818712]
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 20
 
-[node name="PreviewDesc" type="Label" parent="PrizeArea/RootVbox/PreviewPanel/PreviewHBox" unique_id=1261072534]
+[node name="PrizePreviewName" type="Label" parent="PrizeArea/RootVbox/PrizePreviewPanel/PreviewHBox/VBoxContainer" unique_id=68716385]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 34
 
-[node name="PreviewQty" type="Label" parent="PrizeArea/RootVbox/PreviewPanel/PreviewHBox" unique_id=438036325]
+[node name="PrizePreviewDesc" type="Label" parent="PrizeArea/RootVbox/PrizePreviewPanel/PreviewHBox/VBoxContainer" unique_id=1261072534]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 34
+
+[node name="PrizePreviewQty" type="Label" parent="PrizeArea/RootVbox/PrizePreviewPanel/PreviewHBox/VBoxContainer" unique_id=438036325]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
 
 [node name="PrizeRow" type="HBoxContainer" parent="PrizeArea/RootVbox" unique_id=417996679]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
 theme_override_constants/separation = 18
 alignment = 1
 
 [node name="BtnConfirmPrize" type="Button" parent="PrizeArea/RootVbox" unique_id=458599738]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 72)
 layout_mode = 2
 size_flags_horizontal = 4
